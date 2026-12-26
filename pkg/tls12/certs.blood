@@ -59,7 +59,7 @@ priv fn on_compressed(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
     if msg.len < 12 + clen { fail broken(AL_DECODE, "The server sent a truncated compressed certificate.") }
     if n > 4_000_000 { fail broken(AL_DECODE, "The server sent a compressed certificate that is too large.") }
     let payload = msg[12..12 + clen]
-    let plain = std.bytes.Bytes.with_capacity(n)
+    let plain: Vec<u8> = []
     if alg == 2 {
         // brotli, what Chrome offers and every modern server picks.
         try { let _ = brotli.decompress_into(payload, n, mut plain)? } catch {
