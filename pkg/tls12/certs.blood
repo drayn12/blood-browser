@@ -29,7 +29,15 @@ priv fn parse_chain(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
         if left(one) == 0 { fail broken(AL_DECODE, "The server sent an empty certificate.") }
         if c.v13 {
             let exts = get_vec(mut list, msg, 2)?
-            if left(exts) != 0 { fail broken(AL_UNSUPPORTED_EXT, "The server answered a TLS extension nobody offered.") }
+            // The fork offers status_request, certificate_timestamp and
+            // trust_anchors, so an entry may carry a stapled OCSP response,
+            // SCTs or a matched anchor — BoringSSL puts all three here. Frame
+            // them and allow only the offered kinds, as its client does.
+            while left(exts) > 0 {
+                let ty = get16(mut exts, msg)?
+                let _ = get_vec(mut exts, msg, 2)?
+                if ty != EXT_STATUS && ty != EXT_SCT && ty != EXT_TRUST_ANCHORS { fail broken(AL_UNSUPPORTED_EXT, "The server answered a TLS extension nobody offered.") }
+            }
         }
         certs.push(std.bytes.Span { off: one.at.to_u32(), len: left(one).to_u32() })
     }
