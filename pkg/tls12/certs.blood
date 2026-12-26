@@ -85,7 +85,7 @@ priv fn on_compressed(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
     whole.push_byte(((n >> 8) & 0xff).to_u8())
     whole.push_byte((n & 0xff).to_u8())
     whole.push_bytes(plain.view_of())
-    on_certificate(mut c, cl, whole.view_of())
+    on_certificate(mut c, cl, whole.view_of())?
 }
 
 priv fn verify(cl: Client, msg: [u8], certs: Vec<std.bytes.Span>, name: tls.ServerName, host: str, now: i64) -> tls.Verified fails { Error } {
