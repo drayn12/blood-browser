@@ -1,6 +1,7 @@
 /// The headers a request carries, in the order and with the values Chrome gives each kind of
-/// request. What we are not is not claimed: there are no `Sec-CH-UA` headers unless the caller
-/// adds them, and the default `User-Agent` names this browser.
+/// request. Stealth fork: the low-entropy client hints Chrome sends on secure
+/// requests go out with the default identity (identity.blood); a caller who
+/// overrides the User-Agent or sets the hints explicitly replaces them.
 namespace net
 
 /// scheme, host and port the way origins compare. "null" for anything without one.
@@ -126,6 +127,11 @@ pub fn request_headers(i: HeaderInput) -> Vec<net.Header> {
     }
     if nav { mine.push(net.Header { name: "upgrade-insecure-requests", value: "1" }) }
     mine.push(net.Header { name: "user-agent", value: if i.config.user_agent.is_empty() { DEFAULT_USER_AGENT } else { net.own(i.config.user_agent) } })
+    if secure && i.config.user_agent.is_empty() {
+        mine.push(net.Header { name: "sec-ch-ua", value: SEC_CH_UA })
+        mine.push(net.Header { name: "sec-ch-ua-mobile", value: SEC_CH_UA_MOBILE })
+        mine.push(net.Header { name: "sec-ch-ua-platform", value: SEC_CH_UA_PLATFORM })
+    }
     let accept = if i.config.prefer_markdown && i.req.dest is .Document {
         "text/markdown, text/html;q=0.9, */*;q=0.8"
     } else { accept_for(i.req.dest) }
