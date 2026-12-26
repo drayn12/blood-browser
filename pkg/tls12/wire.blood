@@ -11,9 +11,11 @@ priv const HS_KEY_EXCHANGE: u8 = 12
 priv const HS_CERTIFICATE_REQUEST: u8 = 13
 priv const HS_HELLO_DONE: u8 = 14
 priv const HS_CERTIFICATE_VERIFY: u8 = 15
+priv const HS_CERTIFICATE_STATUS: u8 = 16
 priv const HS_CLIENT_KEY: u8 = 16
 priv const HS_FINISHED: u8 = 20
 priv const HS_KEY_UPDATE: u8 = 24
+priv const HS_COMPRESSED_CERTIFICATE: u8 = 25
 priv const HS_MESSAGE_HASH: u8 = 254
 
 priv const REC_CCS: u8 = 20

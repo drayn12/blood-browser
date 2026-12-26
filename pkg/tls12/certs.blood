@@ -48,6 +48,46 @@ priv fn on_certificate(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
     c.step = if c.v13 { .Verify13 } else if SUITES[c.suite].sealed { .Done12 } else { .Key12 }
 }
 
+/// CompressedCertificate (RFC 8879): decompress it and hand the plain
+/// Certificate on. The transcript and the chain checks see the uncompressed
+/// form, as the RFC requires.
+priv fn on_compressed(mut c: Conn, mut cl: Client, msg: [u8]) fails { Error } {
+    if msg.len < 12 { fail broken(AL_DECODE, "The server sent a short compressed certificate.") }
+    let alg = msg[4]
+    let n = (msg[5].to_u64() << 24) | (msg[6].to_u64() << 16) | (msg[7].to_u64() << 8) | msg[8].to_u64()
+    let clen = (msg[9].to_u64() << 16) | (msg[10].to_u64() << 8) | msg[11].to_u64()
+    if msg.len < 12 + clen { fail broken(AL_DECODE, "The server sent a truncated compressed certificate.") }
+    if n > 4_000_000 { fail broken(AL_DECODE, "The server sent a compressed certificate that is too large.") }
+    let payload = msg[12..12 + clen]
+    let mut plain = std.bytes.Bytes.with_capacity(n)
+    if alg == 2 {
+        // brotli, what Chrome offers and every modern server picks.
+        try { let _ = brotli.decompress_into(payload, n, mut plain)? } catch {
+            brotli.Error.OutputTooLarge => fail broken(AL_DECODE, "The compressed certificate is too large."),
+            _ => fail broken(AL_DECODE, "The compressed certificate could not be decompressed.")
+        }
+    } else if alg == 1 {
+        let o = std.compress.deflate.Options { max_out: n }
+        match try std.compress.deflate.inflate_zlib_into(payload, o, mut plain) {
+            .Ok(_) => {}
+            .Err(_) => fail broken(AL_DECODE, "The compressed certificate could not be decompressed.")
+        }
+    } else if alg == 3 {
+        try { let _ = std.compress.zstd.decompress_into(payload, n, mut plain)? } catch {
+            _ => fail broken(AL_DECODE, "The compressed certificate could not be decompressed.")
+        }
+    } else {
+        fail broken(AL_DECODE, "The server compressed the certificate with algorithm $alg.")
+    }
+    let mut whole = std.bytes.Bytes.with_capacity(4 + n)
+    whole.push_byte(HS_CERTIFICATE)
+    whole.push_byte(((n >> 16) & 0xff).to_u8())
+    whole.push_byte(((n >> 8) & 0xff).to_u8())
+    whole.push_byte((n & 0xff).to_u8())
+    whole.push_bytes(plain.view_of())
+    on_certificate(mut c, cl, whole.view_of())
+}
+
 priv fn verify(cl: Client, msg: [u8], certs: Vec<std.bytes.Span>, name: tls.ServerName, host: str, now: i64) -> tls.Verified fails { Error } {
     let when = std.time.Timestamp { ns: now * 1000000000 }
     let first: Result<tls.Verified, tls.CertRejected> = try tls.verify_server_chain(cl.roots, msg, certs, name, when)

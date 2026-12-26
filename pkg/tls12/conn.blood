@@ -339,11 +339,22 @@ priv fn message(mut c: Conn, mut cl: Client, msg: [u8], last: bool, mut wire: st
         return
     }
     if !(c.step is .Connected) { c.idle = 0 }
+    if ty == HS_CERTIFICATE_STATUS {
+        // Stealth fork: the stapled OCSP response that status_request asks
+        // for. Nothing here acts on its content; the transcript hashes it
+        // like every other handshake message, and the step is unchanged —
+        // the next message is what moves the handshake on.
+        absorb(mut c.transcript, msg)
+        return
+    }
     match c.step {
         .Hello if ty == HS_SERVER_HELLO => on_hello(mut c, msg, last, mut wire)?
         .Extensions13 if ty == HS_ENCRYPTED_EXTENSIONS => on_extensions(mut c, msg)?
         .Cert13 if ty == HS_CERTIFICATE_REQUEST && !c.asked_cert => on_request13(mut c, msg)?
         .Cert13 if ty == HS_CERTIFICATE => on_certificate(mut c, cl, msg)?
+        // Stealth fork: the server answers a compress_certificate offer with a
+        // CompressedCertificate (RFC 8879); decompress it and carry on.
+        .Cert13 if ty == HS_COMPRESSED_CERTIFICATE => on_compressed(mut c, cl, msg)?
         .Verify13 if ty == HS_CERTIFICATE_VERIFY => on_verify13(mut c, msg)?
         .Fin13 if ty == HS_FINISHED => on_finished13(mut c, msg, last, mut wire)?
         .Cert12 if ty == HS_CERTIFICATE => on_certificate(mut c, cl, msg)?
