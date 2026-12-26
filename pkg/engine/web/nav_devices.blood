@@ -136,24 +136,24 @@ pub fn DeprecatedStorageQuota_request_quota(mut rt: js.Runtime, bytes: u64, done
 // Stealth fork: Chrome 15x shows its PDF viewer here (five names for the
 // same viewer, two MIME types that both enable the first one). `length` on a
 // plugin is the number of MIME types it serves.
-pub struct Plugin { pub name: str, pub filename: str, pub description: str, pub length: u32 }
+pub struct Plugin { pub name: str = "", pub filename: str = "", pub description: str = "", pub length: u32 = 0 }
 /// `own` marks the two MIME types a plugin serves itself; the global list
 /// (`navigator.mimeTypes`) holds two more that enable the first plugin.
-pub struct MimeType { pub r#type: str, pub suffixes: str, pub description: str, pub enabled_plugin: Handle, pub own: bool }
+pub struct MimeType { pub r#type: str = "", pub suffixes: str = "", pub description: str = "", pub enabled_plugin: Handle = NO_HANDLE, pub own: bool = false }
 
 /// Fill the plugin and MIME-type slots once per realm, in Chrome's order:
 /// five plugins, each with its own two MIME types, then the two global ones.
 priv fn plugins_populate(mut rt: js.Runtime) {
     if rt.host.slots.plugin.at.len() > 0 { return }
     for name in ["PDF Viewer", "Chrome PDF Viewer", "Chromium PDF Viewer", "Microsoft Edge PDF Viewer", "WebKit built-in PDF"] {
-        let h = add_plugin(mut rt, Plugin { name: name, filename: "internal-pdf-viewer", description: "Portable Document Format", length: 2 })
+        let h = add_plugin(mut rt, Plugin { name: name.clone(), filename: "internal-pdf-viewer", description: "Portable Document Format", length: 2 })
         for ty in ["application/pdf", "text/pdf"] {
-            add_mime_type(mut rt, MimeType { r#type: ty, suffixes: "pdf", description: "Portable Document Format", enabled_plugin: h, own: true })
+            add_mime_type(mut rt, MimeType { r#type: ty.clone(), suffixes: "pdf", description: "Portable Document Format", enabled_plugin: h, own: true })
         }
     }
     let pdf = Handle { ix: 0 }
     for ty in ["application/pdf", "text/pdf"] {
-        add_mime_type(mut rt, MimeType { r#type: ty, suffixes: "pdf", description: "Portable Document Format", enabled_plugin: pdf, own: false })
+        add_mime_type(mut rt, MimeType { r#type: ty.clone(), suffixes: "pdf", description: "Portable Document Format", enabled_plugin: pdf, own: false })
     }
 }
 
