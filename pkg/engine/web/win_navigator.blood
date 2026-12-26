@@ -40,15 +40,21 @@ priv fn ua_brands(mut rt: js.Runtime, key: str, version: str) -> js.Value {
             }
         }
     } else {
-        let b = rt.new_object()
-        win_text(mut rt,b,"brand","blood-browser")
-        win_text(mut rt,b,"version",version)
-        list.push(b)
+        // Stealth fork: the default brand list of the claimed Chrome
+        // profile (identity.blood). `version` is the major version for
+        // `brands` and the full version for `fullVersionList`.
+        let full = key == "fullVersionList"
+        for pair in [("Chromium",version),("Google Chrome",version),("Not?A_Brand",if full { "99.0.0.0" } else { "99" })] {
+            let b = rt.new_object()
+            win_text(mut rt,b,"brand",pair.0)
+            win_text(mut rt,b,"version",pair.1)
+            list.push(b)
+        }
     }
     web.bind.array(mut rt,move list,key == "brands")
 }
 
-pub fn NavigatorUAData_brands(mut rt: js.Runtime) -> js.Value { ua_brands(mut rt,"brands","0") }
+pub fn NavigatorUAData_brands(mut rt: js.Runtime) -> js.Value { ua_brands(mut rt,"brands",net.CHROME_MAJOR) }
 
 pub fn NavigatorUAData_to_json(mut rt: js.Runtime) -> js.Value {
     let o = rt.new_object()
@@ -62,14 +68,14 @@ pub fn NavigatorUAData_to_json(mut rt: js.Runtime) -> js.Value {
 }
 pub fn NavigatorUAData_get_high_entropy_values(mut rt: js.Runtime, hints: Vec<str>) -> js.Value {
     let o = NavigatorUAData_to_json(mut rt)
-    for pair in [("architecture","x86"),("bitness","64"),("platformVersion",""),("model",""),("uaFullVersion","0.1")] {
+    for pair in [("architecture","x86"),("bitness","64"),("platformVersion","6.8.0"),("model",""),("uaFullVersion",net.CHROME_FULL_VERSION)] {
         if hints.contains(pair.0) {
             let text = ua_text(rt,pair.0,pair.1)
             win_text(mut rt,o,pair.0,text)
         }
     }
     if hints.contains("fullVersionList") {
-        let versions = ua_brands(mut rt,"fullVersionList","0.1")
+        let versions = ua_brands(mut rt,"fullVersionList",net.CHROME_FULL_VERSION)
         win_put(mut rt,o,"fullVersionList",versions)
     }
     if hints.contains("wow64") {
