@@ -1,0 +1,141 @@
+name: Stealth build (fork)
+# Builds the stealth-patched linux-x64 program on a standard runner (the
+# upstream linux-x64 job uses a custom runner this fork does not have),
+# smoke-tests the identity it presents, builds the Docker image, pushes it
+# to GHCR as ghcr.io/drayn12/blood-browser:stealth, and uploads the program
+# as an artifact. Manual only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Provision compiler memory
+        shell: bash
+        run: |
+          if (( $(awk '/^(MemTotal|SwapTotal):/ { n += $2 } END { print n + 0 }' /proc/meminfo) < 20*1024*1024 )); then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+              /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell \
+              /usr/local/share/chromium /opt/microsoft /opt/google /usr/lib/jvm \
+              /usr/local/julia* /opt/az /usr/local/aws-cli 2>/dev/null || true
+            sudo docker image prune -af >/dev/null 2>&1 || true
+          fi
+          packaging/ci/provision-compiler-memory.sh
+
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld fonts-liberation binutils >/dev/null
+          clang --version | head -1
+
+      - name: Build browser
+        shell: bash
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.blood/bin:$HOME/.local/bin:$PATH"
+          BLOOD_SYSROOT="$(./packaging/glibc/sysroot.sh x64 "$RUNNER_TEMP/sysroot")"
+          export BLOOD_SYSROOT
+          BLOOD_CC="$GITHUB_WORKSPACE/packaging/glibc/clang"
+          export BLOOD_CC
+          time ./install.sh build
+          test -x "$HOME/.local/bin/blood-browser"
+          "$HOME/.local/bin/blood-browser" version
+          ls -l "$HOME/.local/bin/blood-browser"
+
+      - name: Smoke tests (upstream)
+        shell: bash
+        run: |
+          set -euo pipefail
+          browser="$HOME/.local/bin/blood-browser"
+          node "$GITHUB_WORKSPACE/tests/smoke/smoke.mjs" "$browser" --js
+          node "$GITHUB_WORKSPACE/packaging/font-smoke.mjs" "$browser"
+
+      - name: Stealth identity checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          browser="$HOME/.local/bin/blood-browser"
+          identity="$("$browser" eval https://guide.test/ --html '<p>x</p>' --script 'JSON.stringify({ua:navigator.userAgent,platform:navigator.platform,vendor:navigator.vendor,webdriver:navigator.webdriver,brands:navigator.userAgentData.brands,gl:(()=>{const c=document.createElement("canvas").getContext("webgl");const e=c.getExtension("WEBGL_debug_renderer_info");return [c.getParameter(e.UNMASKED_VENDOR_WEBGL),c.getParameter(e.UNMASKED_RENDERER_WEBGL)]})()})')"
+          echo "identity: $identity"
+          case "$identity" in *blood-browser*|*Blood*) echo "FAIL: identity still names Blood"; exit 1;; esac
+          case "$identity" in *'"webdriver":false'*) ;; *) echo "FAIL: navigator.webdriver is not false"; exit 1;; esac
+          case "$identity" in *'Google Chrome'*) ;; *) echo "FAIL: Google Chrome brand missing"; exit 1;; esac
+          case "$identity" in *'ANGLE (Intel'*) ;; *) echo "FAIL: WebGL renderer not patched"; exit 1;; esac
+          # Headers on the wire: a local echo server records what was sent.
+          python3 - <<'PY' &
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+          class H(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  with open('/tmp/headers.txt','w') as f:
+                      f.write(str(self.headers))
+                  body=b'<title>echo</title>'
+                  self.send_response(200)
+                  self.send_header('Content-Type','text/html')
+                  self.send_header('Content-Length',str(len(body)))
+                  self.end_headers()
+                  self.wfile.write(body)
+              def log_message(self,*a): pass
+          HTTPServer(('127.0.0.1',8791),H).handle_request()
+          PY
+          sleep 1
+          "$browser" html http://127.0.0.1:8791/ >/dev/null
+          echo "--- request headers ---"
+          cat /tmp/headers.txt
+          grep -qi '^sec-ch-ua: "Chromium";v="151", "Google Chrome";v="151"' /tmp/headers.txt
+          grep -qi '^user-agent: Mozilla/5.0 (X11; Linux x86_64).*Chrome/151' /tmp/headers.txt
+          ! grep -qi 'blood' /tmp/headers.txt
+          echo "stealth identity checks passed"
+
+      - name: Build and test Docker image
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          docker buildx inspect --bootstrap
+          ./packaging/docker/build.sh --x64 "$HOME/.local/bin/blood-browser"
+          ./packaging/docker/test.sh blood-browser:test
+
+      - name: Push image to GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker tag blood-browser:test "$image:stealth"
+          docker tag blood-browser:test "$image:stealth-${GITHUB_SHA::7}"
+          docker push "$image:stealth"
+          docker push "$image:stealth-${GITHUB_SHA::7}"
+          echo "pushed $image:stealth"
+
+      - name: Package program artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$HOME/.local/bin/blood-browser" "$RUNNER_TEMP/out/blood-browser-linux-x64-stealth"
+          gzip -9nc "$HOME/.local/bin/blood-browser" >"$RUNNER_TEMP/out/blood-browser-linux-x64-stealth.gz"
+          cd "$RUNNER_TEMP/out"
+          sha256sum blood-browser-linux-x64-stealth blood-browser-linux-x64-stealth.gz | tee SHA256SUMS-stealth
+          ls -l
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blood-browser-linux-x64-stealth
+          path: ${{ runner.temp }}/out/
+          overwrite: true
+          retention-days: 30
