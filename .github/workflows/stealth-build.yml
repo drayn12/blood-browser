@@ -79,7 +79,7 @@ jobs:
           case "$identity" in *'"oscpu":false'*) ;; *) echo "FAIL: navigator.oscpu still there"; exit 1;; esac
           case "$identity" in *'"pdf":true'*) ;; *) echo "FAIL: pdfViewerEnabled is not true"; exit 1;; esac
           case "$identity" in *'"plugins":5'*) ;; *) echo "FAIL: navigator.plugins is not 5"; exit 1;; esac
-          case "$identity" in *'["function","function","function",false]'*) ;; *) echo "FAIL: window.chrome shape wrong"; exit 1;; esac
+          case "$identity" in *\["function","function","function",false\]*) ;; *) echo "FAIL: window.chrome shape wrong"; exit 1;; esac
           # Headers on the wire: a local echo server records what was sent.
           python3 - <<'PY' &
           from http.server import BaseHTTPRequestHandler, HTTPServer
