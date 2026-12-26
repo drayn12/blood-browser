@@ -51,7 +51,7 @@ priv fn on_certificate(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
 /// CompressedCertificate (RFC 8879): decompress it and hand the plain
 /// Certificate on. The transcript and the chain checks see the uncompressed
 /// form, as the RFC requires.
-priv fn on_compressed(mut c: Conn, mut cl: Client, msg: [u8]) fails { Error } {
+priv fn on_compressed(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
     if msg.len < 12 { fail broken(AL_DECODE, "The server sent a short compressed certificate.") }
     let alg = msg[4]
     let n = (msg[5].to_u64() << 24) | (msg[6].to_u64() << 16) | (msg[7].to_u64() << 8) | msg[8].to_u64()
