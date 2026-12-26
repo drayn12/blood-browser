@@ -64,12 +64,24 @@ pub fn NavigatorID_user_agent(rt: js.Runtime) -> str {
     if rt.host.tools.agent.is_empty() { net.DEFAULT_USER_AGENT } else { rt.host.tools.agent.clone() }
 }
 pub fn NavigatorID_platform(rt: js.Runtime) -> str {
-    ua_text(rt,"platform",if rt.host.tools.platform.is_empty() { net.DEFAULT_PLATFORM } else { rt.host.tools.platform.clone() })
+    // Client-hints platform names ("Windows") are not navigator.platform
+    // values ("Win32"); translate so an overridden identity stays coherent.
+    let hinted = ua_text(rt,"platform","")
+    match hinted {
+        "Windows" => "Win32"
+        "macOS" => "MacIntel"
+        "Linux" => "Linux x86_64"
+        "Android" => "Linux armv8l"
+        "Chrome OS" => "Linux x86_64"
+        _ => if hinted.is_empty() {
+            if rt.host.tools.platform.is_empty() { net.DEFAULT_PLATFORM } else { rt.host.tools.platform.clone() }
+        } else { hinted }
+    }
 }
 pub fn NavigatorID_oscpu() -> str { if std.os.target() is .MacOs { "Intel Mac OS X 10.15" } else { net.DEFAULT_PLATFORM } }
 pub fn NavigatorID_product() -> str { "Gecko" }
 pub fn NavigatorID_product_sub() -> str { "20030107" }
-pub fn NavigatorID_vendor() -> str { "" }
+pub fn NavigatorID_vendor() -> str { "Google Inc." }
 pub fn NavigatorID_vendor_sub() -> str { "" }
 pub fn NavigatorID_taint_enabled() -> bool { false }
 pub fn NavigatorLanguage_language(rt: js.Runtime) -> str { if rt.host.tools.language.is_empty() { "en-US" } else { rt.host.tools.language.clone() } }
