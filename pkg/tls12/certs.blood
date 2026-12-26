@@ -5,6 +5,16 @@ priv const MAX_CERTS: u64 = 32
 
 /// Certificate, in either version's form (RFC 5246 7.4.2, RFC 8446 4.4.2).
 priv fn on_certificate(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
+    parse_chain(mut c, cl, msg)?
+    absorb(mut c.transcript, msg)
+    if !c.v13 && SUITES[c.suite].sealed { seal12(mut c)? }
+    c.step = if c.v13 { .Verify13 } else if SUITES[c.suite].sealed { .Done12 } else { .Key12 }
+}
+
+/// Read the chain out of a Certificate message and keep its leaf and key. The
+/// transcript is the caller's to absorb: a CompressedCertificate is hashed in
+/// the wire form it arrived in, not the form the chain is read from.
+priv fn parse_chain(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
     let r = Reader_over(msg, 4)
     if c.v13 {
         let context = get_vec(mut r, msg, 1)?
@@ -43,14 +53,12 @@ priv fn on_certificate(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
         c.key = .Some(v.leaf.key)
         c.not_after = v.leaf.not_after
     }
-    absorb(mut c.transcript, msg)
-    if !c.v13 && SUITES[c.suite].sealed { seal12(mut c)? }
-    c.step = if c.v13 { .Verify13 } else if SUITES[c.suite].sealed { .Done12 } else { .Key12 }
 }
 
-/// CompressedCertificate (RFC 8879): decompress it and hand the plain
-/// Certificate on. The transcript and the chain checks see the uncompressed
-/// form, as the RFC requires.
+/// CompressedCertificate (RFC 8879): decompress it so the chain checks can read
+/// the Certificate, but hash the compressed message exactly as it arrived —
+/// those are the bytes the server signed over (BoringSSL writes and hashes the
+/// type-25 form; the decompressed form never reaches the transcript).
 priv fn on_compressed(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
     if msg.len < 12 { fail broken(AL_DECODE, "The server sent a short compressed certificate.") }
     // RFC 8879: algorithm is uint16 (the enum holds 65535), uncompressed_length
@@ -82,21 +90,23 @@ priv fn on_compressed(mut c: Conn, cl: Client, msg: [u8]) fails { Error } {
         fail broken(AL_DECODE, "The server compressed the certificate with algorithm $alg.")
     }
     if plain.len() != n { fail broken(AL_BAD_CERT, "The decompressed certificate does not match its declared length.") }
-    // RFC 8879 compresses "the Certificate message that would have been
-    // sent". Tell by its first byte whether that carried the handshake
-    // header (type 11) or is just the body (an empty context, 0), and hand
-    // on_certificate the form it parses.
+    // The chain checks read a Certificate message with its header. BoringSSL
+    // compresses the body alone (it opens with the empty context, 0); a server
+    // that compressed the whole message opens with the type byte. Tell them
+    // apart by the first byte and hand parse_chain the form it parses.
+    let parse_buf = std.bytes.Bytes.with_capacity(4 + n)
     if !plain.is_empty() && plain[0] != HS_CERTIFICATE {
-        let whole = std.bytes.Bytes.with_capacity(4 + n)
-        whole.push_byte(HS_CERTIFICATE)
-        whole.push_byte(((n >> 16) & 0xff).to_u8())
-        whole.push_byte(((n >> 8) & 0xff).to_u8())
-        whole.push_byte((n & 0xff).to_u8())
-        whole.push_bytes(plain.view_of())
-        on_certificate(mut c, cl, whole.view_of())?
-    } else {
-        on_certificate(mut c, cl, plain.view_of())?
+        parse_buf.push_byte(HS_CERTIFICATE)
+        parse_buf.push_byte(((n >> 16) & 0xff).to_u8())
+        parse_buf.push_byte(((n >> 8) & 0xff).to_u8())
+        parse_buf.push_byte((n & 0xff).to_u8())
     }
+    parse_buf.push_bytes(plain.view_of())
+    parse_chain(mut c, cl, parse_buf.view_of())?
+    // The transcript hashes the compressed message as it arrived.
+    absorb(mut c.transcript, msg)
+    if !c.v13 && SUITES[c.suite].sealed { seal12(mut c)? }
+    c.step = if c.v13 { .Verify13 } else if SUITES[c.suite].sealed { .Done12 } else { .Key12 }
 }
 
 priv fn verify(cl: Client, msg: [u8], certs: Vec<std.bytes.Span>, name: tls.ServerName, host: str, now: i64) -> tls.Verified fails { Error } {
