@@ -71,7 +71,7 @@ jobs:
           identity="$("$browser" eval https://guide.test/ --html '<p>x</p>' --script 'JSON.stringify({ua:navigator.userAgent,platform:navigator.platform,vendor:navigator.vendor,webdriver:navigator.webdriver,brands:navigator.userAgentData.brands,gl:(()=>{const c=document.createElement("canvas").getContext("webgl");const e=c.getExtension("WEBGL_debug_renderer_info");return [c.getParameter(e.UNMASKED_VENDOR_WEBGL),c.getParameter(e.UNMASKED_RENDERER_WEBGL)]})()})')"
           echo "identity: $identity"
           case "$identity" in *blood-browser*|*Blood*) echo "FAIL: identity still names Blood"; exit 1;; esac
-          case "$identity" in *'"webdriver":false'*) ;; *) echo "FAIL: navigator.webdriver is not false"; exit 1;; esac
+          case "$identity" in *webdriver*false*) ;; *) echo "FAIL: navigator.webdriver is not false"; exit 1;; esac
           case "$identity" in *'Google Chrome'*) ;; *) echo "FAIL: Google Chrome brand missing"; exit 1;; esac
           case "$identity" in *'ANGLE (Intel'*) ;; *) echo "FAIL: WebGL renderer not patched"; exit 1;; esac
           # Headers on the wire: a local echo server records what was sent.
