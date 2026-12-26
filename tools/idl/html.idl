@@ -1531,7 +1531,6 @@ interface mixin NavigatorID {
 
 partial interface mixin NavigatorID {
   [Exposed=Window] boolean taintEnabled(); // constant false
-  [Exposed=Window] readonly attribute DOMString oscpu;
 };
 
 interface mixin NavigatorLanguage {
@@ -1932,10 +1931,10 @@ enum NavigationType {
 [Exposed=Window,
  LegacyUnenumerableNamedProperties]
 interface PluginArray {
-  undefined refresh();
   readonly attribute unsigned long length;
   getter Plugin? item(unsigned long index);
   getter Plugin? namedItem(DOMString name);
+  undefined refresh();
 };
 
 [Exposed=Window,
@@ -1950,8 +1949,8 @@ interface MimeTypeArray {
  LegacyUnenumerableNamedProperties]
 interface Plugin {
   readonly attribute DOMString name;
-  readonly attribute DOMString description;
   readonly attribute DOMString filename;
+  readonly attribute DOMString description;
   readonly attribute unsigned long length;
   getter MimeType? item(unsigned long index);
   getter MimeType? namedItem(DOMString name);
@@ -1960,8 +1959,8 @@ interface Plugin {
 [Exposed=Window]
 interface MimeType {
   readonly attribute DOMString type;
-  readonly attribute DOMString description;
   readonly attribute DOMString suffixes;
+  readonly attribute DOMString description;
   readonly attribute Plugin enabledPlugin;
 };
 

@@ -229,7 +229,17 @@ pub fn call_device(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> bool {
             }
             55 => device_55(mut rt, a)?
             56 => device_56(mut rt, a)?
-            57 => device_57(mut rt, a)?
+            57 => {
+                try {
+                    device_57_do(mut rt, a)?
+                    let result = rt.ret
+                    rt.ret = rt.promise_of(result)?
+                } catch {
+                    js.Throw { v } => {
+                        rt.ret = web.rejected_call(mut rt, a, v)
+                    }
+                }
+            }
             58 => {
                 try {
                     device_58_do(mut rt, a)?
@@ -241,17 +251,7 @@ pub fn call_device(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> bool {
                     }
                 }
             }
-            59 => {
-                try {
-                    device_59_do(mut rt, a)?
-                    let result = rt.ret
-                    rt.ret = rt.promise_of(result)?
-                } catch {
-                    js.Throw { v } => {
-                        rt.ret = web.rejected_call(mut rt, a, v)
-                    }
-                }
-            }
+            59 => device_59(mut rt, a)?
             60 => device_60(mut rt, a)?
             61 => {
                 try {
@@ -369,39 +369,39 @@ pub fn call_device(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> bool {
     } catch { js.Throw { v } => web.far_call(mut rt, a, v) }
 }
 
-/// CredentialsContainer.get
-@inline(never)
-priv fn device_0_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
-    let _ = web.bind.this_ref(mut rt, a, web.CLS_CREDENTIALS_CONTAINER, web.CLS_CREDENTIALS_CONTAINER)?
-    let v0 = web.bind.arg(rt, a, 0)
-    let x0: js.Value = if v0 == js.UNDEFINED { js.UNDEFINED } else { web.bind.to_object(mut rt, v0)? }
-    rt.ret = web.CredentialsContainer_get(mut rt, x0)?
-}
-
-/// CredentialsContainer.store
-@inline(never)
-priv fn device_1_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
-    let _ = web.bind.this_ref(mut rt, a, web.CLS_CREDENTIALS_CONTAINER, web.CLS_CREDENTIALS_CONTAINER)?
-    web.bind.need(mut rt, a, 1, "CredentialsContainer.store")?
-    let v0 = web.bind.arg(rt, a, 0)
-    let x0: js.Value = v0
-    rt.ret = web.CredentialsContainer_store(mut rt, x0)?
-}
-
 /// CredentialsContainer.create
 @inline(never)
-priv fn device_2_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn device_0_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_CREDENTIALS_CONTAINER, web.CLS_CREDENTIALS_CONTAINER)?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: js.Value = if v0 == js.UNDEFINED { js.UNDEFINED } else { web.bind.to_object(mut rt, v0)? }
     rt.ret = web.CredentialsContainer_create(mut rt, x0)?
 }
 
+/// CredentialsContainer.get
+@inline(never)
+priv fn device_1_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+    let _ = web.bind.this_ref(mut rt, a, web.CLS_CREDENTIALS_CONTAINER, web.CLS_CREDENTIALS_CONTAINER)?
+    let v0 = web.bind.arg(rt, a, 0)
+    let x0: js.Value = if v0 == js.UNDEFINED { js.UNDEFINED } else { web.bind.to_object(mut rt, v0)? }
+    rt.ret = web.CredentialsContainer_get(mut rt, x0)?
+}
+
 /// CredentialsContainer.preventSilentAccess
+@inline(never)
+priv fn device_2_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+    let _ = web.bind.this_ref(mut rt, a, web.CLS_CREDENTIALS_CONTAINER, web.CLS_CREDENTIALS_CONTAINER)?
+    rt.ret = web.CredentialsContainer_prevent_silent_access()
+}
+
+/// CredentialsContainer.store
 @inline(never)
 priv fn device_3_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_CREDENTIALS_CONTAINER, web.CLS_CREDENTIALS_CONTAINER)?
-    rt.ret = web.CredentialsContainer_prevent_silent_access()
+    web.bind.need(mut rt, a, 1, "CredentialsContainer.store")?
+    let v0 = web.bind.arg(rt, a, 0)
+    let x0: js.Value = v0
+    rt.ret = web.CredentialsContainer_store(mut rt, x0)?
 }
 
 /// DeprecatedStorageQuota.queryUsageAndQuota
@@ -464,9 +464,16 @@ priv fn device_32_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = web.WakeLockSentinel_release(mut rt, this)
 }
 
-/// LockManager.request
+/// LockManager.query
 @inline(never)
 priv fn device_39_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+    let _ = web.bind.this_ref(mut rt, a, web.CLS_LOCK_MANAGER, web.CLS_LOCK_MANAGER)?
+    rt.ret = web.LockManager_query(mut rt)?
+}
+
+/// LockManager.request
+@inline(never)
+priv fn device_40_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_LOCK_MANAGER, web.CLS_LOCK_MANAGER)?
     web.bind.need(mut rt, a, 2, "LockManager.request")?
     let k: u32 = if a.argc <= 2 { 0 } else { 1 }
@@ -487,13 +494,6 @@ priv fn device_39_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
         let x2: js.Value = web.bind.to_callback(mut rt, v2)?
         rt.ret = web.LockManager_request_2(mut rt, x0, x1, x2)?
     }
-}
-
-/// LockManager.query
-@inline(never)
-priv fn device_40_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
-    let _ = web.bind.this_ref(mut rt, a, web.CLS_LOCK_MANAGER, web.CLS_LOCK_MANAGER)?
-    rt.ret = web.LockManager_query(mut rt)?
 }
 
 /// MediaCapabilities.decodingInfo
@@ -607,14 +607,14 @@ priv fn device_56(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
 }
 
-/// MediaSession.setPositionState
+/// MediaSession.setCameraActive
 @inline(never)
-priv fn device_57(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn device_57_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_MEDIA_SESSION, web.CLS_MEDIA_SESSION)?
+    web.bind.need(mut rt, a, 1, "MediaSession.setCameraActive")?
     let v0 = web.bind.arg(rt, a, 0)
-    let x0: js.Value = if v0 == js.UNDEFINED { js.UNDEFINED } else { v0 }
-    web.MediaSession_set_position_state(mut rt, x0)?
-    rt.ret = js.UNDEFINED
+    let x0: bool = web.bind.to_bool(rt, v0)
+    rt.ret = web.MediaSession_set_camera_active(x0)
 }
 
 /// MediaSession.setMicrophoneActive
@@ -627,14 +627,14 @@ priv fn device_58_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = web.MediaSession_set_microphone_active(x0)
 }
 
-/// MediaSession.setCameraActive
+/// MediaSession.setPositionState
 @inline(never)
-priv fn device_59_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn device_59(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_MEDIA_SESSION, web.CLS_MEDIA_SESSION)?
-    web.bind.need(mut rt, a, 1, "MediaSession.setCameraActive")?
     let v0 = web.bind.arg(rt, a, 0)
-    let x0: bool = web.bind.to_bool(rt, v0)
-    rt.ret = web.MediaSession_set_camera_active(x0)
+    let x0: js.Value = if v0 == js.UNDEFINED { js.UNDEFINED } else { v0 }
+    web.MediaSession_set_position_state(mut rt, x0)?
+    rt.ret = js.UNDEFINED
 }
 
 /// Scheduling.isInputPending

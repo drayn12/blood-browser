@@ -43,6 +43,7 @@ pub fn install_bindings(mut rt: js.Runtime, worker: bool) {
     gl_names(mut rt)
     install_console(mut rt)
     if !worker {
+        install_chrome(mut rt)
         let p = prototype(mut rt, CLS_WINDOW)
         install_window_names(mut rt, p)
         rt.change_proto(g.ix(), p.ix())
@@ -72,13 +73,21 @@ pub fn prototype(mut rt: js.Runtime, cls: u16) -> js.Value {
     let id = IFACES[cls].ctor
     let c = p
     if flags & NAMESPACE == 0 {
-        c = rt.new_ctor(rt.host.bindings.modules[id >> 16], id & 65535, IFACES[cls].name, IFACES[cls].ctor_len, p)
+        // Stealth fork: make the constructor, but link it to the prototype
+        // only after the members — Chrome lists `constructor` last in the
+        // own names of every prototype.
+        c = rt.new_ctor(rt.host.bindings.modules[id >> 16], id & 65535, IFACES[cls].name, IFACES[cls].ctor_len, js.UNDEFINED)
+        rt.unlazy(c.ix())
         if parent != 0 { rt.change_proto(c.ix(), rt.host.bindings.ctor[parent].ix()) }
     }
     rt.host.bindings.proto[cls] = p
     rt.host.bindings.ctor[cls] = c
     let _ = rt.root(c)
     web.bind.members(mut rt, cls, p, c, false)
+    if flags & NAMESPACE == 0 {
+        rt.define_flags(c, js.sym.PROTOTYPE, p, 0)
+        rt.define_flags(p, js.sym.CONSTRUCTOR, c, js.HIDDEN)
+    }
     p
 }
 

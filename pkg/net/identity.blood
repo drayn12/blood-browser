@@ -11,7 +11,9 @@ namespace net
 pub const CHROME_MAJOR: str = "151"
 pub const CHROME_FULL_VERSION: str = "151.0.0.0"
 /// Low-entropy client hints, as Chrome sends them on secure requests.
-pub const SEC_CH_UA: str = "\"Chromium\";v=\"151\", \"Google Chrome\";v=\"151\", \"Not?A_Brand\";v=\"99\""
+/// Stealth fork: Chrome 15x brand order — Chromium, Not.A/Brand, Google
+/// Chrome — with the placeholder brand's real version.
+pub const SEC_CH_UA: str = "\"Chromium\";v=\"151\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"151\""
 pub const SEC_CH_UA_MOBILE: str = "?0"
 pub const SEC_CH_UA_PLATFORM: str = if std.os.target() is .MacOs { "\"macOS\"" } else { "\"Linux\"" }
 pub const DEFAULT_PLATFORM: str = if std.os.target() is .MacOs { "MacIntel" } else { "Linux x86_64" }

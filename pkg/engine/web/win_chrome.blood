@@ -1,0 +1,72 @@
+/// Stealth fork: `window.chrome` — the object Chrome gives every page.
+/// A normal tab has no `chrome.runtime` (that belongs to extensions and
+/// workers); the loadTimes/csi/app surface is what bot scripts probe, so
+/// its shape and value types match Chrome 15x. The times are epoch values
+/// like Chrome's; nothing here reads a page's real load timings.
+namespace web
+
+pub fn install_chrome(mut rt: js.Runtime) {
+    let m = rt.add_mod(js.NativeMod { f: chrome_call })
+    let chrome = rt.new_object()
+    win_put(mut rt, chrome, "loadTimes", rt.new_native(m, 0, "loadTimes", 0))
+    win_put(mut rt, chrome, "csi", rt.new_native(m, 1, "csi", 0))
+    let app = rt.new_object()
+    win_put(mut rt, app, "isInstalled", js.Value.bool(false))
+    win_put(mut rt, app, "getDetails", rt.new_native(m, 4, "getDetails", 0))
+    win_put(mut rt, app, "getIsInstalled", rt.new_native(m, 5, "getIsInstalled", 0))
+    win_put(mut rt, app, "installState", rt.new_native(m, 2, "installState", 0))
+    win_put(mut rt, app, "runningState", rt.new_native(m, 3, "runningState", 0))
+    let states = rt.new_object()
+    win_text(mut rt, states, "DISABLED", "disabled")
+    win_text(mut rt, states, "INSTALLED", "installed")
+    win_text(mut rt, states, "NOT_INSTALLED", "not_installed")
+    win_put(mut rt, app, "InstallState", states)
+    let run = rt.new_object()
+    win_text(mut rt, run, "CANNOT_RUN", "cannot_run")
+    win_text(mut rt, run, "READY_TO_RUN", "ready_to_run")
+    win_text(mut rt, run, "RUNNING", "running")
+    win_put(mut rt, app, "RunningState", run)
+    win_put(mut rt, chrome, "app", app)
+    // Chrome's `window.chrome` is a plain writable property.
+    rt.define_flags(rt.global(), rt.key("chrome"), chrome, js.PLAIN)
+}
+
+priv fn chrome_call(mut rt: js.Runtime, op: u32, base: u32, argc: u32) -> bool {
+    rt.ret = js.UNDEFINED
+    if op == 0 {
+        // loadTimes(): epoch seconds, as Chrome reports them.
+        let t = Performance_time_origin(rt) / 1000.0
+        let o = rt.new_object()
+        win_put(mut rt, o, "requestTime", js.Value.num(t))
+        win_put(mut rt, o, "startLoadTime", js.Value.num(t))
+        win_put(mut rt, o, "commitLoadTime", js.Value.num(t))
+        win_put(mut rt, o, "finishDocumentLoadTime", js.Value.num(t + 0.1))
+        win_put(mut rt, o, "finishLoadTime", js.Value.num(t + 0.1))
+        win_put(mut rt, o, "firstPaintTime", js.Value.num(t + 0.05))
+        win_put(mut rt, o, "firstPaintAfterLoadTime", js.Value.num(0.0))
+        win_text(mut rt, o, "navigationType", "Other")
+        win_put(mut rt, o, "wasFetchedViaSpdy", js.Value.bool(true))
+        win_put(mut rt, o, "wasNpnNegotiated", js.Value.bool(true))
+        win_text(mut rt, o, "npnNegotiatedProtocol", "h2")
+        win_put(mut rt, o, "wasAlternateProtocolAvailable", js.Value.bool(false))
+        win_text(mut rt, o, "connectionInfo", "h2")
+        rt.ret = o
+        return true
+    }
+    if op == 1 {
+        // csi(): epoch milliseconds, page time, transaction.
+        let ms = Performance_time_origin(rt)
+        let o = rt.new_object()
+        win_put(mut rt, o, "startE", js.Value.num(ms))
+        win_put(mut rt, o, "onloadT", js.Value.num(ms + 9.0))
+        win_put(mut rt, o, "pageT", js.Value.num(Performance_now(rt)))
+        win_put(mut rt, o, "tran", js.Value.uint(0))
+        rt.ret = o
+        return true
+    }
+    if op == 2 { return true } // installState(): undefined, as Chrome 15x answers
+    if op == 3 { rt.ret = rt.str("cannot_run"); return true }
+    if op == 4 { rt.ret = js.NULL; return true } // getDetails()
+    if op == 5 { rt.ret = js.Value.bool(false); return true } // getIsInstalled()
+    true
+}

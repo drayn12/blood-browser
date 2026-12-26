@@ -41,10 +41,11 @@ priv fn ua_brands(mut rt: js.Runtime, key: str, version: str) -> js.Value {
         }
     } else {
         // Stealth fork: the default brand list of the claimed Chrome
-        // profile (identity.blood). `version` is the major version for
+        // profile (identity.blood), in Chrome's order: Chromium,
+        // Not.A/Brand, Google Chrome. `version` is the major version for
         // `brands` and the full version for `fullVersionList`.
         let full = key == "fullVersionList"
-        for pair in [("Chromium",version.clone()),("Google Chrome",version.clone()),("Not?A_Brand",if full { "99.0.0.0" } else { "99" })] {
+        for pair in [("Chromium",version.clone()),("Not.A/Brand",if full { "24.0.0.0" } else { "24" }),("Google Chrome",version.clone())] {
             let b = rt.new_object()
             win_text(mut rt,b,"brand",pair.0)
             win_text(mut rt,b,"version",pair.1)

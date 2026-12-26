@@ -3154,10 +3154,34 @@ priv fn call_html_block_7(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
                 let r = web.MediaError_message()
                 rt.ret = web.bind.text(mut rt, r)
             }
+            // MimeType.type
+            1913 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_MIME_TYPE, web.CLS_MIME_TYPE)?
+                let r = web.MimeType_type(mut rt, this)
+                rt.ret = web.bind.text(mut rt, r)
+            }
+            // MimeType.suffixes
+            1915 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_MIME_TYPE, web.CLS_MIME_TYPE)?
+                let r = web.MimeType_suffixes(mut rt, this)
+                rt.ret = web.bind.text(mut rt, r)
+            }
+            // MimeType.description
+            1917 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_MIME_TYPE, web.CLS_MIME_TYPE)?
+                let r = web.MimeType_description(mut rt, this)
+                rt.ret = web.bind.text(mut rt, r)
+            }
+            // MimeType.enabledPlugin
+            1919 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_MIME_TYPE, web.CLS_MIME_TYPE)?
+                let r = web.MimeType_enabled_plugin(mut rt, this)
+                rt.ret = web.wrap_plugin(mut rt, r)
+            }
             // MimeTypeArray.length
             1921 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_MIME_TYPE_ARRAY, web.CLS_MIME_TYPE_ARRAY)?
-                rt.ret = web.bind.uint(web.MimeTypeArray_length())
+                rt.ret = web.bind.uint(web.MimeTypeArray_length(mut rt))
             }
             1923 => html_1923(mut rt, a)?
             1924 => html_1924(mut rt, a)?
@@ -3237,69 +3261,63 @@ priv fn call_html_block_7(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorID_taint_enabled())
             }
-            // Navigator.oscpu
-            1955 => {
-                let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
-                let r = web.NavigatorID_oscpu()
-                rt.ret = web.bind.text(mut rt, r)
-            }
             // Navigator.language
-            1957 => {
+            1955 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 let r = web.NavigatorLanguage_language(rt)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // Navigator.languages
-            1959 => {
+            1957 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 let r = web.NavigatorLanguage_languages(rt)
                 rt.ret = web.gen.from_text_list(mut rt, r)
             }
             // Navigator.onLine
-            1961 => {
+            1959 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorOnLine_on_line(rt))
             }
-            1963 => html_1963(mut rt, a)?
-            1964 => html_1964(mut rt, a)?
+            1961 => html_1961(mut rt, a)?
+            1962 => html_1962(mut rt, a)?
             // Navigator.cookieEnabled
-            1965 => {
+            1963 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorCookies_cookie_enabled(rt))
             }
+            1965 => html_1965(mut rt, a)?
             1967 => html_1967(mut rt, a)?
-            1969 => html_1969(mut rt, a)?
             // Navigator.javaEnabled
-            1971 => {
+            1969 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorPlugins_java_enabled())
             }
             // Navigator.pdfViewerEnabled
-            1972 => {
+            1970 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorPlugins_pdf_viewer_enabled())
             }
             // Navigator.hardwareConcurrency
-            1974 => {
+            1972 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 let r = web.NavigatorConcurrentHardware_hardware_concurrency(rt)
                 rt.ret = web.bind.number(r.to_f64())
             }
             // Navigator.webdriver
-            1976 => {
+            1974 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorAutomationInformation_webdriver(rt))
             }
             // RadioNodeList.value
-            1978 => {
+            1976 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_RADIO_NODE_LIST, web.CLS_RADIO_NODE_LIST)?
                 let r = web.RadioNodeList_value(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            1979 => html_1979(mut rt, a)?
-            1988 => {
+            1977 => html_1977(mut rt, a)?
+            1986 => {
                 try {
-                    html_1988_do(mut rt, a)?
+                    html_1986_do(mut rt, a)?
                     let result = rt.ret
                     rt.ret = rt.promise_of(result)?
                 } catch {
@@ -3308,20 +3326,67 @@ priv fn call_html_block_7(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
                     }
                 }
             }
+            // Plugin.name
+            1987 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_PLUGIN, web.CLS_PLUGIN)?
+                let r = web.Plugin_name(mut rt, this)
+                rt.ret = web.bind.text(mut rt, r)
+            }
+            // Plugin.filename
+            1989 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_PLUGIN, web.CLS_PLUGIN)?
+                let r = web.Plugin_filename(mut rt, this)
+                rt.ret = web.bind.text(mut rt, r)
+            }
+            // Plugin.description
+            1991 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_PLUGIN, web.CLS_PLUGIN)?
+                let r = web.Plugin_description(mut rt, this)
+                rt.ret = web.bind.text(mut rt, r)
+            }
+            // Plugin.length
+            1993 => {
+                let this = web.bind.this_slot(mut rt, a, web.CLS_PLUGIN, web.CLS_PLUGIN)?
+                rt.ret = web.bind.uint(web.Plugin_length(mut rt, this))
+            }
+            1995 => html_1995(mut rt, a)?
+            1996 => html_1996(mut rt, a)?
+            // PluginArray.length
+            1997 => {
+                let _ = web.bind.this_ref(mut rt, a, web.CLS_PLUGIN_ARRAY, web.CLS_PLUGIN_ARRAY)?
+                rt.ret = web.bind.uint(web.PluginArray_length(mut rt))
+            }
+            1999 => html_1999(mut rt, a)?
+            2000 => html_2000(mut rt, a)?
             // PluginArray.refresh
-            1999 => {
+            2001 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_PLUGIN_ARRAY, web.CLS_PLUGIN_ARRAY)?
                 web.PluginArray_refresh()
                 rt.ret = js.UNDEFINED
             }
-            // PluginArray.length
-            2000 => {
-                let _ = web.bind.this_ref(mut rt, a, web.CLS_PLUGIN_ARRAY, web.CLS_PLUGIN_ARRAY)?
-                rt.ret = web.bind.uint(web.PluginArray_length())
-            }
             2002 => html_2002(mut rt, a)?
-            2003 => html_2003(mut rt, a)?
-            2004 => html_2004(mut rt, a)?
+            2004 => {
+                try {
+                    html_2004_do(mut rt, a)?
+                    let result = rt.ret
+                    rt.ret = rt.promise_of(result)?
+                } catch {
+                    js.Throw { v } => {
+                        rt.ret = web.rejected_call(mut rt, a, v)
+                    }
+                }
+            }
+            2005 => {
+                try {
+                    html_2005_do(mut rt, a)?
+                    let result = rt.ret
+                    rt.ret = rt.promise_of(result)?
+                } catch {
+                    js.Throw { v } => {
+                        rt.ret = web.rejected_call(mut rt, a, v)
+                    }
+                }
+            }
             2006 => {
                 try {
                     html_2006_do(mut rt, a)?
@@ -3333,45 +3398,23 @@ priv fn call_html_block_7(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
                     }
                 }
             }
-            2007 => {
-                try {
-                    html_2007_do(mut rt, a)?
-                    let result = rt.ret
-                    rt.ret = rt.promise_of(result)?
-                } catch {
-                    js.Throw { v } => {
-                        rt.ret = web.rejected_call(mut rt, a, v)
-                    }
-                }
-            }
-            2008 => {
-                try {
-                    html_2008_do(mut rt, a)?
-                    let result = rt.ret
-                    rt.ret = rt.promise_of(result)?
-                } catch {
-                    js.Throw { v } => {
-                        rt.ret = web.rejected_call(mut rt, a, v)
-                    }
-                }
-            }
             // PushSubscription.endpoint
-            2009 => {
+            2007 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION, web.CLS_PUSH_SUBSCRIPTION)?
                 let r = web.PushSubscription_endpoint()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // PushSubscription.expirationTime
-            2011 => {
+            2009 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION, web.CLS_PUSH_SUBSCRIPTION)?
                 let r = web.PushSubscription_expiration_time()
                 rt.ret = (match r { .Some(x) => web.bind.number(x.to_f64()), .None => js.NULL })
             }
+            2011 => html_2011(mut rt, a)?
             2013 => html_2013(mut rt, a)?
-            2015 => html_2015(mut rt, a)?
-            2016 => {
+            2014 => {
                 try {
-                    html_2016_do(mut rt, a)?
+                    html_2014_do(mut rt, a)?
                     let result = rt.ret
                     rt.ret = rt.promise_of(result)?
                 } catch {
@@ -3381,90 +3424,92 @@ priv fn call_html_block_7(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
                 }
             }
             // PushSubscription.toJSON
-            2017 => {
+            2015 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION, web.CLS_PUSH_SUBSCRIPTION)?
                 rt.ret = web.PushSubscription_to_json(mut rt)
             }
             // PushSubscriptionOptions.userVisibleOnly
-            2018 => {
+            2016 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION_OPTIONS, web.CLS_PUSH_SUBSCRIPTION_OPTIONS)?
                 rt.ret = web.bind.boolean(web.PushSubscriptionOptions_user_visible_only())
             }
-            2020 => html_2020(mut rt, a)?
+            2018 => html_2018(mut rt, a)?
             // Selection.anchorNode
-            2022 => {
+            2020 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 let r = web.Selection_anchor_node(rt, this)
                 rt.ret = web.wrap_node(mut rt, r)
             }
             // Selection.anchorOffset
-            2024 => {
+            2022 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 rt.ret = web.bind.uint(web.Selection_anchor_offset(rt, this))
             }
             // Selection.focusNode
-            2026 => {
+            2024 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 let r = web.Selection_focus_node(rt, this)
                 rt.ret = web.wrap_node(mut rt, r)
             }
             // Selection.focusOffset
-            2028 => {
+            2026 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 rt.ret = web.bind.uint(web.Selection_focus_offset(rt, this))
             }
             // Selection.isCollapsed
-            2030 => {
+            2028 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 rt.ret = web.bind.boolean(web.Selection_is_collapsed(rt, this))
             }
             // Selection.rangeCount
-            2032 => {
+            2030 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 rt.ret = web.bind.uint(web.Selection_range_count(rt, this))
             }
             // Selection.type
-            2034 => {
+            2032 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 let r = web.Selection_type(rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // Selection.direction
-            2036 => {
+            2034 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 let r = web.Selection_direction(rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
+            2036 => html_2036(mut rt, a)?
+            2037 => html_2037(mut rt, a)?
             2038 => html_2038(mut rt, a)?
-            2039 => html_2039(mut rt, a)?
-            2040 => html_2040(mut rt, a)?
             // Selection.removeAllRanges
-            2041 => {
+            2039 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 web.Selection_remove_all_ranges(mut rt, this)
                 rt.ret = js.UNDEFINED
             }
             // Selection.empty
-            2042 => {
+            2040 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 web.Selection_empty(mut rt, this)
                 rt.ret = js.UNDEFINED
             }
+            2041 => html_2041(mut rt, a)?
+            2042 => html_2042(mut rt, a)?
             2043 => html_2043(mut rt, a)?
-            2044 => html_2044(mut rt, a)?
-            2045 => html_2045(mut rt, a)?
             // Selection.collapseToStart
-            2046 => {
+            2044 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 web.Selection_collapse_to_start(mut rt, this)?
                 rt.ret = js.UNDEFINED
             }
             // Selection.collapseToEnd
-            2047 => {
+            2045 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 web.Selection_collapse_to_end(mut rt, this)?
                 rt.ret = js.UNDEFINED
             }
+            2046 => html_2046(mut rt, a)?
+            2047 => html_2047(mut rt, a)?
             _ => web.bind.missing(mut rt)?
         }
         true
@@ -3480,227 +3525,225 @@ priv fn call_html_block_8(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
             2049 => html_2049(mut rt, a)?
             2050 => html_2050(mut rt, a)?
             2051 => html_2051(mut rt, a)?
-            2052 => html_2052(mut rt, a)?
-            2053 => html_2053(mut rt, a)?
             // Selection.toString
-            2054 => {
+            2052 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
                 let r = web.Selection_to_string(rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // TextTrackCueList.length
-            2055 => {
+            2053 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_TEXT_TRACK_CUE_LIST, web.CLS_TEXT_TRACK_CUE_LIST)?
                 rt.ret = web.bind.uint(web.TextTrackCueList_length(rt, this))
             }
-            2057 => html_2057(mut rt, a)?
+            2055 => html_2055(mut rt, a)?
             // TimeRanges.length
-            2058 => {
+            2056 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_TIME_RANGES, web.CLS_TIME_RANGES)?
                 rt.ret = web.bind.uint(web.TimeRanges_length())
             }
-            2060 => html_2060(mut rt, a)?
-            2061 => html_2061(mut rt, a)?
+            2058 => html_2058(mut rt, a)?
+            2059 => html_2059(mut rt, a)?
             // UserActivation.hasBeenActive
-            2062 => {
+            2060 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_USER_ACTIVATION, web.CLS_USER_ACTIVATION)?
                 rt.ret = web.bind.boolean(web.UserActivation_has_been_active(rt))
             }
             // UserActivation.isActive
-            2064 => {
+            2062 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_USER_ACTIVATION, web.CLS_USER_ACTIVATION)?
                 rt.ret = web.bind.boolean(web.UserActivation_is_active(rt))
             }
             // ValidityState.valueMissing
-            2066 => {
+            2064 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_value_missing(rt, this))
             }
             // ValidityState.typeMismatch
-            2068 => {
+            2066 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_type_mismatch(rt, this))
             }
             // ValidityState.patternMismatch
-            2070 => {
+            2068 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_pattern_mismatch(rt, this))
             }
             // ValidityState.tooLong
-            2072 => {
+            2070 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_too_long(rt, this))
             }
             // ValidityState.tooShort
-            2074 => {
+            2072 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_too_short(rt, this))
             }
             // ValidityState.rangeUnderflow
-            2076 => {
+            2074 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_range_underflow(rt, this))
             }
             // ValidityState.rangeOverflow
-            2078 => {
+            2076 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_range_overflow(rt, this))
             }
             // ValidityState.stepMismatch
-            2080 => {
+            2078 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_step_mismatch(rt, this))
             }
             // ValidityState.badInput
-            2082 => {
+            2080 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_bad_input(rt, this))
             }
             // ValidityState.customError
-            2084 => {
+            2082 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_custom_error(rt, this))
             }
             // ValidityState.valid
-            2086 => {
+            2084 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VALIDITY_STATE, web.CLS_VALIDITY_STATE)?
                 rt.ret = web.bind.boolean(web.ValidityState_valid(rt, this))
             }
             // VideoPlaybackQuality.creationTime
-            2088 => {
+            2086 => {
                 let this = web.bind.this_slot(mut rt, a, web.CLS_VIDEO_PLAYBACK_QUALITY, web.CLS_VIDEO_PLAYBACK_QUALITY)?
                 rt.ret = web.bind.number(web.VideoPlaybackQuality_creation_time(rt, this))
             }
             // VideoPlaybackQuality.droppedVideoFrames
-            2090 => {
+            2088 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_VIDEO_PLAYBACK_QUALITY, web.CLS_VIDEO_PLAYBACK_QUALITY)?
                 rt.ret = web.bind.uint(web.VideoPlaybackQuality_dropped_video_frames())
             }
             // VideoPlaybackQuality.totalVideoFrames
-            2092 => {
+            2090 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_VIDEO_PLAYBACK_QUALITY, web.CLS_VIDEO_PLAYBACK_QUALITY)?
                 rt.ret = web.bind.uint(web.VideoPlaybackQuality_total_video_frames())
             }
             // VideoPlaybackQuality.corruptedVideoFrames
-            2094 => {
+            2092 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_VIDEO_PLAYBACK_QUALITY, web.CLS_VIDEO_PLAYBACK_QUALITY)?
                 rt.ret = web.bind.uint(web.VideoPlaybackQuality_corrupted_video_frames())
             }
-            2106 => html_2106(mut rt, a)?
-            2107 => html_2107(mut rt, a)?
-            2112 => html_2112(mut rt, a)?
+            2104 => html_2104(mut rt, a)?
+            2105 => html_2105(mut rt, a)?
+            2110 => html_2110(mut rt, a)?
             // SVGElement.nonce
-            2114 => {
+            2112 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVG_ELEMENT, web.CLS_SVG_ELEMENT_END)?
                 let r = web.HTMLOrSVGOrMathMLElement_nonce(rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2115 => html_2115(mut rt, a)?
+            2113 => html_2113(mut rt, a)?
             // SVGElement.tabIndex
-            2118 => {
+            2116 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVG_ELEMENT, web.CLS_SVG_ELEMENT_END)?
                 rt.ret = web.bind.int(web.HTMLOrSVGOrMathMLElement_tab_index(rt.host.doc, this))
             }
-            2120 => html_2120(mut rt, a)?
+            2118 => html_2118(mut rt, a)?
             // SVGElement.blur
-            2121 => {
+            2119 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVG_ELEMENT, web.CLS_SVG_ELEMENT_END)?
                 web.HTMLOrSVGOrMathMLElement_blur(mut rt, this)
                 rt.ret = js.UNDEFINED
             }
             // SVGAElement.origin
-            2122 => {
+            2120 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_origin(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // SVGAElement.protocol
-            2124 => {
+            2122 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_protocol(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2125 => html_2125(mut rt, a)?
+            2123 => html_2123(mut rt, a)?
             // SVGAElement.username
-            2126 => {
+            2124 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_username(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2127 => html_2127(mut rt, a)?
+            2125 => html_2125(mut rt, a)?
             // SVGAElement.password
-            2128 => {
+            2126 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_password(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2129 => html_2129(mut rt, a)?
+            2127 => html_2127(mut rt, a)?
             // SVGAElement.host
-            2130 => {
+            2128 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_host(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2131 => html_2131(mut rt, a)?
+            2129 => html_2129(mut rt, a)?
             // SVGAElement.hostname
-            2132 => {
+            2130 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_hostname(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2133 => html_2133(mut rt, a)?
+            2131 => html_2131(mut rt, a)?
             // SVGAElement.port
-            2134 => {
+            2132 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_port(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2135 => html_2135(mut rt, a)?
+            2133 => html_2133(mut rt, a)?
             // SVGAElement.pathname
-            2136 => {
+            2134 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_pathname(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2137 => html_2137(mut rt, a)?
+            2135 => html_2135(mut rt, a)?
             // SVGAElement.search
-            2138 => {
+            2136 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_search(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2139 => html_2139(mut rt, a)?
+            2137 => html_2137(mut rt, a)?
             // SVGAElement.hash
-            2140 => {
+            2138 => {
                 let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
                 let r = web.HyperlinkElementUtils_hash(mut rt, this)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2141 => html_2141(mut rt, a)?
+            2139 => html_2139(mut rt, a)?
             // WorkerGlobalScope.origin
-            2146 => {
+            2144 => {
                 web.bind.check_global(mut rt, a)?
                 let r = web.WindowOrWorkerGlobalScope_origin(rt)
                 rt.ret = web.bind.text(mut rt, r)
             }
-            2147 => html_2147(mut rt, a)?
+            2145 => html_2145(mut rt, a)?
             // WorkerGlobalScope.isSecureContext
-            2148 => {
+            2146 => {
                 web.bind.check_global(mut rt, a)?
                 rt.ret = web.bind.boolean(web.WindowOrWorkerGlobalScope_is_secure_context(rt.host.doc))
             }
             // WorkerGlobalScope.crossOriginIsolated
-            2150 => {
+            2148 => {
                 web.bind.check_global(mut rt, a)?
                 rt.ret = web.bind.boolean(web.WindowOrWorkerGlobalScope_cross_origin_isolated())
             }
+            2150 => html_2150(mut rt, a)?
+            2151 => html_2151(mut rt, a)?
             2152 => html_2152(mut rt, a)?
-            2153 => html_2153(mut rt, a)?
-            2154 => html_2154(mut rt, a)?
-            2159 => html_2159(mut rt, a)?
-            2160 => {
+            2157 => html_2157(mut rt, a)?
+            2158 => {
                 try {
-                    html_2160_do(mut rt, a)?
+                    html_2158_do(mut rt, a)?
                     let result = rt.ret
                     rt.ret = rt.promise_of(result)?
                 } catch {
@@ -3709,94 +3752,88 @@ priv fn call_html_block_8(mut rt: js.Runtime, id: u32, base: u32, argc: u32) -> 
                     }
                 }
             }
+            2159 => html_2159(mut rt, a)?
+            2160 => html_2160(mut rt, a)?
             2161 => html_2161(mut rt, a)?
             2162 => html_2162(mut rt, a)?
-            2163 => html_2163(mut rt, a)?
-            2164 => html_2164(mut rt, a)?
             // WorkerNavigator.appCodeName
-            2166 => {
+            2164 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_app_code_name()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.appName
-            2168 => {
+            2166 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_app_name()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.appVersion
-            2170 => {
+            2168 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_app_version(rt)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.platform
-            2172 => {
+            2170 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_platform(rt)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.product
-            2174 => {
+            2172 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_product()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.productSub
-            2176 => {
+            2174 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_product_sub()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.userAgent
-            2178 => {
+            2176 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_user_agent(rt)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.vendor
-            2180 => {
+            2178 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_vendor()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.vendorSub
-            2182 => {
+            2180 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorID_vendor_sub()
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.taintEnabled
-            2184 => {
+            2182 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorID_taint_enabled())
             }
-            // WorkerNavigator.oscpu
-            2185 => {
-                let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
-                let r = web.NavigatorID_oscpu()
-                rt.ret = web.bind.text(mut rt, r)
-            }
             // WorkerNavigator.language
-            2187 => {
+            2183 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorLanguage_language(rt)
                 rt.ret = web.bind.text(mut rt, r)
             }
             // WorkerNavigator.languages
-            2189 => {
+            2185 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorLanguage_languages(rt)
                 rt.ret = web.gen.from_text_list(mut rt, r)
             }
             // WorkerNavigator.onLine
-            2191 => {
+            2187 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 rt.ret = web.bind.boolean(web.NavigatorOnLine_on_line(rt))
             }
             // WorkerNavigator.hardwareConcurrency
-            2193 => {
+            2189 => {
                 let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
                 let r = web.NavigatorConcurrentHardware_hardware_concurrency(rt)
                 rt.ret = web.bind.number(r.to_f64())
@@ -8419,7 +8456,7 @@ priv fn html_1923(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.need(mut rt, a, 1, "MimeTypeArray.item")?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: u32 = web.bind.to_u32(mut rt, v0)?
-    let r = web.MimeTypeArray_item(x0)
+    let r = web.MimeTypeArray_item(mut rt, x0)
     rt.ret = web.wrap_mime_type(mut rt, r)
 }
 
@@ -8430,7 +8467,7 @@ priv fn html_1924(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.need(mut rt, a, 1, "MimeTypeArray.namedItem")?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: str = web.bind.to_text(mut rt, v0)?
-    let r = web.MimeTypeArray_named_item(x0)
+    let r = web.MimeTypeArray_named_item(mut rt, x0)
     rt.ret = web.wrap_mime_type(mut rt, r)
 }
 
@@ -8502,7 +8539,7 @@ priv fn html_1935(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Navigator.registerProtocolHandler
 @inline(never)
-priv fn html_1963(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1961(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
     web.bind.need(mut rt, a, 2, "Navigator.registerProtocolHandler")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8515,7 +8552,7 @@ priv fn html_1963(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Navigator.unregisterProtocolHandler
 @inline(never)
-priv fn html_1964(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1962(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
     web.bind.need(mut rt, a, 2, "Navigator.unregisterProtocolHandler")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8528,25 +8565,25 @@ priv fn html_1964(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Navigator.plugins
 @inline(never)
-priv fn html_1967(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1965(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
-    if web.bind.cached(mut rt, a, web.MOD_HTML | 1967) { return }
+    if web.bind.cached(mut rt, a, web.MOD_HTML | 1965) { return }
     rt.ret = web.NavigatorPlugins_plugins(mut rt)
-    web.bind.cache(mut rt, a, web.MOD_HTML | 1967)
+    web.bind.cache(mut rt, a, web.MOD_HTML | 1965)
 }
 
 /// Navigator.mimeTypes
 @inline(never)
-priv fn html_1969(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1967(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_NAVIGATOR, web.CLS_NAVIGATOR)?
-    if web.bind.cached(mut rt, a, web.MOD_HTML | 1969) { return }
+    if web.bind.cached(mut rt, a, web.MOD_HTML | 1967) { return }
     rt.ret = web.NavigatorPlugins_mime_types(mut rt)
-    web.bind.cache(mut rt, a, web.MOD_HTML | 1969)
+    web.bind.cache(mut rt, a, web.MOD_HTML | 1967)
 }
 
 /// set RadioNodeList.value
 @inline(never)
-priv fn html_1979(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1977(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_slot(mut rt, a, web.CLS_RADIO_NODE_LIST, web.CLS_RADIO_NODE_LIST)?
     let v = web.bind.arg(rt, a, 0)
@@ -8557,7 +8594,7 @@ priv fn html_1979(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Permissions.query
 @inline(never)
-priv fn html_1988_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1986_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PERMISSIONS, web.CLS_PERMISSIONS)?
     web.bind.need(mut rt, a, 1, "Permissions.query")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8565,38 +8602,60 @@ priv fn html_1988_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = web.Permissions_query(mut rt, x0)?
 }
 
+/// Plugin.item
+@inline(never)
+priv fn html_1995(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+    let this = web.bind.this_slot(mut rt, a, web.CLS_PLUGIN, web.CLS_PLUGIN)?
+    web.bind.need(mut rt, a, 1, "Plugin.item")?
+    let v0 = web.bind.arg(rt, a, 0)
+    let x0: u32 = web.bind.to_u32(mut rt, v0)?
+    let r = web.Plugin_item(mut rt, this, x0)
+    rt.ret = web.wrap_mime_type(mut rt, r)
+}
+
+/// Plugin.namedItem
+@inline(never)
+priv fn html_1996(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+    let this = web.bind.this_slot(mut rt, a, web.CLS_PLUGIN, web.CLS_PLUGIN)?
+    web.bind.need(mut rt, a, 1, "Plugin.namedItem")?
+    let v0 = web.bind.arg(rt, a, 0)
+    let x0: str = web.bind.to_text(mut rt, v0)?
+    let r = web.Plugin_named_item(mut rt, this, x0)
+    rt.ret = web.wrap_mime_type(mut rt, r)
+}
+
 /// PluginArray.item
 @inline(never)
-priv fn html_2002(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_1999(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PLUGIN_ARRAY, web.CLS_PLUGIN_ARRAY)?
     web.bind.need(mut rt, a, 1, "PluginArray.item")?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: u32 = web.bind.to_u32(mut rt, v0)?
-    let r = web.PluginArray_item(x0)
+    let r = web.PluginArray_item(mut rt, x0)
     rt.ret = web.wrap_plugin(mut rt, r)
 }
 
 /// PluginArray.namedItem
 @inline(never)
-priv fn html_2003(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2000(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PLUGIN_ARRAY, web.CLS_PLUGIN_ARRAY)?
     web.bind.need(mut rt, a, 1, "PluginArray.namedItem")?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: str = web.bind.to_text(mut rt, v0)?
-    let r = web.PluginArray_named_item(x0)
+    let r = web.PluginArray_named_item(mut rt, x0)
     rt.ret = web.wrap_plugin(mut rt, r)
 }
 
 /// PushManager.supportedContentEncodings
 @inline(never)
-priv fn html_2004(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2002(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let r = web.PushManager_supported_content_encodings()
     rt.ret = web.gen.from_text_list(mut rt, r)
 }
 
 /// PushManager.subscribe
 @inline(never)
-priv fn html_2006_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2004_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_MANAGER, web.CLS_PUSH_MANAGER)?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: web.PushSubscriptionOptionsInit = web.PushSubscriptionOptionsInit.from_js(mut rt, v0)?
@@ -8605,14 +8664,14 @@ priv fn html_2006_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// PushManager.getSubscription
 @inline(never)
-priv fn html_2007_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2005_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_MANAGER, web.CLS_PUSH_MANAGER)?
     rt.ret = web.PushManager_get_subscription()
 }
 
 /// PushManager.permissionState
 @inline(never)
-priv fn html_2008_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2006_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_MANAGER, web.CLS_PUSH_MANAGER)?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: web.PushSubscriptionOptionsInit = web.PushSubscriptionOptionsInit.from_js(mut rt, v0)?
@@ -8621,17 +8680,17 @@ priv fn html_2008_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// PushSubscription.options
 @inline(never)
-priv fn html_2013(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2011(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION, web.CLS_PUSH_SUBSCRIPTION)?
-    if web.bind.cached(mut rt, a, web.MOD_HTML | 2013) { return }
+    if web.bind.cached(mut rt, a, web.MOD_HTML | 2011) { return }
     let r = web.PushSubscription_options()
     rt.ret = web.wrap_push_subscription_options(mut rt, r)
-    web.bind.cache(mut rt, a, web.MOD_HTML | 2013)
+    web.bind.cache(mut rt, a, web.MOD_HTML | 2011)
 }
 
 /// PushSubscription.getKey
 @inline(never)
-priv fn html_2015(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2013(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION, web.CLS_PUSH_SUBSCRIPTION)?
     web.bind.need(mut rt, a, 1, "PushSubscription.getKey")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8641,23 +8700,23 @@ priv fn html_2015(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// PushSubscription.unsubscribe
 @inline(never)
-priv fn html_2016_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2014_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION, web.CLS_PUSH_SUBSCRIPTION)?
     rt.ret = web.PushSubscription_unsubscribe()
 }
 
 /// PushSubscriptionOptions.applicationServerKey
 @inline(never)
-priv fn html_2020(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2018(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_PUSH_SUBSCRIPTION_OPTIONS, web.CLS_PUSH_SUBSCRIPTION_OPTIONS)?
-    if web.bind.cached(mut rt, a, web.MOD_HTML | 2020) { return }
+    if web.bind.cached(mut rt, a, web.MOD_HTML | 2018) { return }
     rt.ret = web.PushSubscriptionOptions_application_server_key()
-    web.bind.cache(mut rt, a, web.MOD_HTML | 2020)
+    web.bind.cache(mut rt, a, web.MOD_HTML | 2018)
 }
 
 /// Selection.getRangeAt
 @inline(never)
-priv fn html_2038(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2036(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.getRangeAt")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8668,7 +8727,7 @@ priv fn html_2038(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.addRange
 @inline(never)
-priv fn html_2039(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2037(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.addRange")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8679,7 +8738,7 @@ priv fn html_2039(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.removeRange
 @inline(never)
-priv fn html_2040(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2038(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.removeRange")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8690,7 +8749,7 @@ priv fn html_2040(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.getComposedRanges
 @inline(never)
-priv fn html_2043(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2041(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: web.GetComposedRangesOptions = web.GetComposedRangesOptions.from_js(mut rt, v0)?
@@ -8700,7 +8759,7 @@ priv fn html_2043(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.collapse
 @inline(never)
-priv fn html_2044(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2042(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.collapse")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8713,7 +8772,7 @@ priv fn html_2044(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.setPosition
 @inline(never)
-priv fn html_2045(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2043(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.setPosition")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8726,7 +8785,7 @@ priv fn html_2045(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.extend
 @inline(never)
-priv fn html_2048(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2046(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.extend")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8739,7 +8798,7 @@ priv fn html_2048(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.setBaseAndExtent
 @inline(never)
-priv fn html_2049(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2047(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 4, "Selection.setBaseAndExtent")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8756,7 +8815,7 @@ priv fn html_2049(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.selectAllChildren
 @inline(never)
-priv fn html_2050(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2048(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.selectAllChildren")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8767,7 +8826,7 @@ priv fn html_2050(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.modify
 @inline(never)
-priv fn html_2051(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2049(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: Option<str> = if v0 == js.UNDEFINED { .None } else { .Some(web.bind.to_text(mut rt, v0)?) }
@@ -8781,7 +8840,7 @@ priv fn html_2051(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.deleteFromDocument
 @inline(never)
-priv fn html_2052(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2050(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     let ce = web.bind.ce_enter(mut rt)
     let r = try web.Selection_delete_from_document(mut rt, this)
@@ -8792,7 +8851,7 @@ priv fn html_2052(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// Selection.containsNode
 @inline(never)
-priv fn html_2053(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2051(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_SELECTION, web.CLS_SELECTION)?
     web.bind.need(mut rt, a, 1, "Selection.containsNode")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8804,7 +8863,7 @@ priv fn html_2053(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// TextTrackCueList.getCueById
 @inline(never)
-priv fn html_2057(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2055(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_TEXT_TRACK_CUE_LIST, web.CLS_TEXT_TRACK_CUE_LIST)?
     web.bind.need(mut rt, a, 1, "TextTrackCueList.getCueById")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8814,7 +8873,7 @@ priv fn html_2057(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// TimeRanges.start
 @inline(never)
-priv fn html_2060(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2058(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_TIME_RANGES, web.CLS_TIME_RANGES)?
     web.bind.need(mut rt, a, 1, "TimeRanges.start")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8824,7 +8883,7 @@ priv fn html_2060(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// TimeRanges.end
 @inline(never)
-priv fn html_2061(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2059(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_TIME_RANGES, web.CLS_TIME_RANGES)?
     web.bind.need(mut rt, a, 1, "TimeRanges.end")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8834,7 +8893,7 @@ priv fn html_2061(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// new XMLSerializer
 @inline(never)
-priv fn html_2106(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2104(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.need_new(mut rt, a, "XMLSerializer")?
     let target = rt.new_target
     let r = web.XMLSerializer_new(mut rt)
@@ -8843,7 +8902,7 @@ priv fn html_2106(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// XMLSerializer.serializeToString
 @inline(never)
-priv fn html_2107(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2105(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_slot(mut rt, a, web.CLS_XML_SERIALIZER, web.CLS_XML_SERIALIZER)?
     web.bind.need(mut rt, a, 1, "XMLSerializer.serializeToString")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -8854,17 +8913,17 @@ priv fn html_2107(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// SVGElement.dataset
 @inline(never)
-priv fn html_2112(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2110(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_node(mut rt, a, web.CLS_SVG_ELEMENT, web.CLS_SVG_ELEMENT_END)?
-    if web.bind.cached(mut rt, a, web.MOD_HTML | 2112) { return }
+    if web.bind.cached(mut rt, a, web.MOD_HTML | 2110) { return }
     let r = web.HTMLOrSVGOrMathMLElement_dataset(mut rt, this)
     rt.ret = web.wrap_dom_string_map(mut rt, r)
-    web.bind.cache(mut rt, a, web.MOD_HTML | 2112)
+    web.bind.cache(mut rt, a, web.MOD_HTML | 2110)
 }
 
 /// set SVGElement.nonce
 @inline(never)
-priv fn html_2115(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2113(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVG_ELEMENT, web.CLS_SVG_ELEMENT_END)?
     let v = web.bind.arg(rt, a, 0)
@@ -8875,7 +8934,7 @@ priv fn html_2115(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// SVGElement.focus
 @inline(never)
-priv fn html_2120(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2118(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let this = web.bind.this_node(mut rt, a, web.CLS_SVG_ELEMENT, web.CLS_SVG_ELEMENT_END)?
     let v0 = web.bind.arg(rt, a, 0)
     let x0: web.FocusOptions = web.FocusOptions.from_js(mut rt, v0)?
@@ -8885,7 +8944,7 @@ priv fn html_2120(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.protocol
 @inline(never)
-priv fn html_2125(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2123(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8898,7 +8957,7 @@ priv fn html_2125(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.username
 @inline(never)
-priv fn html_2127(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2125(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8911,7 +8970,7 @@ priv fn html_2127(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.password
 @inline(never)
-priv fn html_2129(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2127(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8924,7 +8983,7 @@ priv fn html_2129(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.host
 @inline(never)
-priv fn html_2131(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2129(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8937,7 +8996,7 @@ priv fn html_2131(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.hostname
 @inline(never)
-priv fn html_2133(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2131(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8950,7 +9009,7 @@ priv fn html_2133(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.port
 @inline(never)
-priv fn html_2135(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2133(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8963,7 +9022,7 @@ priv fn html_2135(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.pathname
 @inline(never)
-priv fn html_2137(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2135(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8976,7 +9035,7 @@ priv fn html_2137(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.search
 @inline(never)
-priv fn html_2139(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2137(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -8989,7 +9048,7 @@ priv fn html_2139(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set SVGAElement.hash
 @inline(never)
-priv fn html_2141(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2139(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     rt.ret = js.UNDEFINED
     let this = web.bind.this_node(mut rt, a, web.CLS_SVGA_ELEMENT, web.CLS_SVGA_ELEMENT)?
     let v = web.bind.arg(rt, a, 0)
@@ -9002,13 +9061,13 @@ priv fn html_2141(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// set WorkerGlobalScope.origin
 @inline(never)
-priv fn html_2147(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2145(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.replace(mut rt, a, "origin")?
 }
 
 /// WorkerGlobalScope.reportError
 @inline(never)
-priv fn html_2152(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2150(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "WorkerGlobalScope.reportError")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9019,7 +9078,7 @@ priv fn html_2152(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// WorkerGlobalScope.btoa
 @inline(never)
-priv fn html_2153(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2151(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "WorkerGlobalScope.btoa")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9030,7 +9089,7 @@ priv fn html_2153(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// WorkerGlobalScope.atob
 @inline(never)
-priv fn html_2154(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2152(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "WorkerGlobalScope.atob")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9040,7 +9099,7 @@ priv fn html_2154(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// WorkerGlobalScope.queueMicrotask
 @inline(never)
-priv fn html_2159(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2157(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "WorkerGlobalScope.queueMicrotask")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9051,7 +9110,7 @@ priv fn html_2159(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// WorkerGlobalScope.createImageBitmap
 @inline(never)
-priv fn html_2160_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2158_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "WorkerGlobalScope.createImageBitmap")?
     if a.argc == 3 || a.argc == 4 { fail rt.type_error("Overload resolution failed.") }
@@ -9083,7 +9142,7 @@ priv fn html_2160_do(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// WorkerGlobalScope.structuredClone
 @inline(never)
-priv fn html_2161(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2159(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "WorkerGlobalScope.structuredClone")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9095,7 +9154,7 @@ priv fn html_2161(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// DedicatedWorkerGlobalScope.requestAnimationFrame
 @inline(never)
-priv fn html_2162(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2160(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "DedicatedWorkerGlobalScope.requestAnimationFrame")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9105,7 +9164,7 @@ priv fn html_2162(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// DedicatedWorkerGlobalScope.cancelAnimationFrame
 @inline(never)
-priv fn html_2163(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2161(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     web.bind.check_global(mut rt, a)?
     web.bind.need(mut rt, a, 1, "DedicatedWorkerGlobalScope.cancelAnimationFrame")?
     let v0 = web.bind.arg(rt, a, 0)
@@ -9116,9 +9175,9 @@ priv fn html_2163(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
 
 /// WorkerNavigator.permissions
 @inline(never)
-priv fn html_2164(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
+priv fn html_2162(mut rt: js.Runtime, a: js.Args) fails { js.Throw } {
     let _ = web.bind.this_ref(mut rt, a, web.CLS_WORKER_NAVIGATOR, web.CLS_WORKER_NAVIGATOR)?
-    if web.bind.cached(mut rt, a, web.MOD_HTML | 2164) { return }
+    if web.bind.cached(mut rt, a, web.MOD_HTML | 2162) { return }
     rt.ret = web.WorkerNavigator_permissions(mut rt)
-    web.bind.cache(mut rt, a, web.MOD_HTML | 2164)
+    web.bind.cache(mut rt, a, web.MOD_HTML | 2162)
 }

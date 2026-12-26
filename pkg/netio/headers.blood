@@ -125,13 +125,15 @@ pub fn request_headers(i: HeaderInput) -> Vec<net.Header> {
             }
         }
     }
-    if nav { mine.push(net.Header { name: "upgrade-insecure-requests", value: "1" }) }
-    mine.push(net.Header { name: "user-agent", value: if i.config.user_agent.is_empty() { DEFAULT_USER_AGENT } else { net.own(i.config.user_agent) } })
+    // Stealth fork: Chrome sends the client hints before
+    // upgrade-insecure-requests and user-agent; the order is the fingerprint.
     if secure && i.config.user_agent.is_empty() {
         mine.push(net.Header { name: "sec-ch-ua", value: SEC_CH_UA })
         mine.push(net.Header { name: "sec-ch-ua-mobile", value: SEC_CH_UA_MOBILE })
         mine.push(net.Header { name: "sec-ch-ua-platform", value: SEC_CH_UA_PLATFORM })
     }
+    if nav { mine.push(net.Header { name: "upgrade-insecure-requests", value: "1" }) }
+    mine.push(net.Header { name: "user-agent", value: if i.config.user_agent.is_empty() { DEFAULT_USER_AGENT } else { net.own(i.config.user_agent) } })
     let accept = if i.config.prefer_markdown && i.req.dest is .Document {
         "text/markdown, text/html;q=0.9, */*;q=0.8"
     } else { accept_for(i.req.dest) }

@@ -103,6 +103,8 @@ priv fn write_hello(mut c: Conn, cookie: [u8], mut wire: std.bytes.Bytes) {
     out.push_byte(32)
     out.push_bytes(c.session_id)
     let suites = open(mut out, 2)
+    // Stealth fork: the cipher GREASE goes first, as Chrome puts it.
+    out.push_u16_be(grease(c.seed, 0))
     for i in 0u64..SUITES.len {
         let s = SUITES[i]
         if if s.v13 { with13 } else { with12 } { out.push_u16_be(s.code) }
@@ -111,6 +113,15 @@ priv fn write_hello(mut c: Conn, cookie: [u8], mut wire: std.bytes.Bytes) {
     out.push_byte(1)
     out.push_byte(0)
     let exts = open(mut out, 2)
+    // Stealth fork: Chrome's extension order, with the two GREASE extensions
+    // (RFC 8701) at the ends. BoringSSL draws GREASE once per connection and
+    // the two fakes never share a value; seed-derived values repeat on a
+    // HelloRetryRequest, which is what BoringSSL does too.
+    let g1 = grease(c.seed, 1)
+    let g2 = grease(c.seed, 2)
+    if g2 == g1 { g2 = g2 ^ 0x1010 }
+    out.push_u16_be(g1)
+    out.push_u16_be(0)
     if c.name is .Dns { name } {
         let e = open_ext(mut out, EXT_SERVER_NAME)
         let list = open(mut out, 2)
@@ -122,22 +133,41 @@ priv fn write_hello(mut c: Conn, cookie: [u8], mut wire: std.bytes.Bytes) {
         shut(mut out, e, 2)
     }
     if with12 {
-        out.push_u32_be(0x00170000)
         // An empty renegotiation_info: this is a first handshake (RFC 5746 3.4).
         out.push_bytes([0xff, 0x01, 0, 1, 0])
-        out.push_bytes([0, 11, 0, 2, 1, 0])
-        let e = open_ext(mut out, EXT_TICKET)
-        if c.offer is .Some(t) && !t.v13 { out.push_bytes(t.ticket.view_of()) }
-        shut(mut out, e, 2)
     }
+    let e = open_ext(mut out, EXT_TRUST_ANCHORS)
+    out.push_bytes(TRUST_ANCHORS)
+    shut(mut out, e, 2)
     let groups = open_ext(mut out, EXT_GROUPS)
-    out.push_u16_be((2 * GROUPS.len).to_u16())
+    out.push_u16_be(((GROUPS.len + 1) * 2).to_u16())
+    out.push_u16_be(grease(c.seed, 3))
     for g in GROUPS { out.push_u16_be(g) }
     shut(mut out, groups, 2)
-    let sigs = open_ext(mut out, EXT_SIGNATURES)
-    out.push_u16_be((2 * SIGNATURES.len).to_u16())
-    for s in SIGNATURES { out.push_u16_be(s) }
-    shut(mut out, sigs, 2)
+    // compress_certificate: brotli, as Chrome offers it.
+    out.push_bytes([0, 27, 0, 3, 2, 0, 2])
+    if with12 {
+        out.push_u32_be(0x00170000)
+    }
+    let binder: u64 = 0
+    if with13 {
+        let e = open_ext(mut out, EXT_KEY_SHARE)
+        let list = open(mut out, 2)
+        // The GREASE group gets a dummy share, as Chrome's does; the real
+        // group follows.
+        out.push_u16_be(grease(c.seed, 3))
+        let one = open(mut out, 2)
+        out.push_byte(0)
+        shut(mut out, one, 2)
+        out.push_u16_be(c.group)
+        let one2 = open(mut out, 2)
+        push_share(c.seed, c.group, mut out)
+        shut(mut out, one2, 2)
+        shut(mut out, list, 2)
+        shut(mut out, e, 2)
+    }
+    // status_request: OCSP stapling, empty responder list.
+    out.push_bytes([0, 5, 0, 5, 1, 0, 0, 0, 0])
     if c.offered.len() > 0 {
         let e = open_ext(mut out, EXT_ALPN)
         let list = open(mut out, 2)
@@ -148,19 +178,47 @@ priv fn write_hello(mut c: Conn, cookie: [u8], mut wire: std.bytes.Bytes) {
         shut(mut out, list, 2)
         shut(mut out, e, 2)
     }
-    let binder: u64 = 0
+    let sigs = open_ext(mut out, EXT_SIGNATURES)
+    out.push_u16_be(((SIGNATURES.len + 1) * 2).to_u16())
+    out.push_u16_be(grease(c.seed, 4))
+    for s in SIGNATURES { out.push_u16_be(s) }
+    shut(mut out, sigs, 2)
+    // application_settings (ALPS): h2, as Chrome advertises it.
+    let e = open_ext(mut out, EXT_APP_SETTINGS)
+    out.push_bytes([0, 3, 2, 0x68, 0x32])
+    shut(mut out, e, 2)
+    if with12 {
+        out.push_bytes([0, 11, 0, 2, 1, 0])
+    }
     if with13 {
-        let e = open_ext(mut out, EXT_KEY_SHARE)
-        let list = open(mut out, 2)
-        out.push_u16_be(c.group)
-        let one = open(mut out, 2)
-        push_share(c.seed, c.group, mut out)
-        shut(mut out, one, 2)
-        shut(mut out, list, 2)
-        shut(mut out, e, 2)
         // psk_dhe_ke alone: a resumed connection still gets fresh keys.
         out.push_bytes([0, 45, 0, 2, 1, 1])
-        if with12 { out.push_bytes([0, 43, 0, 5, 4, 3, 4, 3, 3]) } else { out.push_bytes([0, 43, 0, 3, 2, 3, 4]) }
+    }
+    // signed_certificate_timestamp: empty, asking for any.
+    out.push_bytes([0, 18, 0, 0])
+    if with13 {
+        let e = open_ext(mut out, EXT_VERSIONS)
+        let gv = grease(c.seed, 5)
+        if with12 {
+            out.push_byte(6)
+            out.push_u16_be(gv)
+            out.push_bytes([3, 4, 3, 3])
+        } else {
+            out.push_byte(4)
+            out.push_u16_be(gv)
+            out.push_bytes([3, 4])
+        }
+        shut(mut out, e, 2)
+    }
+    if with12 {
+        let e = open_ext(mut out, EXT_TICKET)
+        if c.offer is .Some(t) && !t.v13 { out.push_bytes(t.ticket.view_of()) }
+        shut(mut out, e, 2)
+    }
+    out.push_u16_be(g2)
+    out.push_u16_be(1)
+    out.push_byte(0)
+    if with13 {
         if cookie.len > 0 {
             let e = open_ext(mut out, EXT_COOKIE)
             let one = open(mut out, 2)

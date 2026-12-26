@@ -1,13 +1,31 @@
 namespace web
 
-priv const GL_EXTS: [str;17] = [
+priv const GL_EXTS: [str;49] = [
     "WEBGL_debug_renderer_info","WEBGL_lose_context","OES_element_index_uint","OES_standard_derivatives",
     "OES_vertex_array_object","ANGLE_instanced_arrays","OES_texture_float",
     "OES_texture_half_float","OES_texture_half_float_linear","WEBGL_color_buffer_float","WEBGL_depth_texture","EXT_blend_minmax","EXT_frag_depth"
-    "OES_texture_float_linear","EXT_color_buffer_half_float","EXT_float_blend","EXT_color_buffer_float"
+    "OES_texture_float_linear","EXT_color_buffer_half_float","EXT_float_blend","EXT_color_buffer_float",
+    // Stealth fork: the rest of Chrome 15x's lists. 17..30 are in both of
+    // its lists; 31..43 only in its WebGL2 list; 44..48 only in its
+    // WebGL1 list.
+    "EXT_clip_control","EXT_depth_clamp","EXT_polygon_offset_clamp","EXT_texture_compression_bptc",
+    "EXT_texture_compression_rgtc","EXT_texture_filter_anisotropic","EXT_texture_mirror_clamp_to_edge",
+    "KHR_parallel_shader_compile","WEBGL_blend_func_extended","WEBGL_compressed_texture_s3tc",
+    "WEBGL_compressed_texture_s3tc_srgb","WEBGL_debug_shaders","WEBGL_multi_draw","WEBGL_polygon_mode",
+    "EXT_conservative_depth","EXT_disjoint_timer_query_webgl2","EXT_render_snorm","EXT_texture_norm16",
+    "NV_shader_noperspective_interpolation","OES_draw_buffers_indexed","OES_sample_variables",
+    "OES_shader_multisample_interpolation","OVR_multiview2","WEBGL_clip_cull_distance",
+    "WEBGL_provoking_vertex","WEBGL_shader_pixel_local_storage","WEBGL_stencil_texturing",
+    "EXT_disjoint_timer_query","EXT_shader_texture_lod","EXT_sRGB","OES_fbo_render_mipmap","WEBGL_draw_buffers"
 ]
 /// Whether a context of this version has the extension.
-priv fn gl_has(j: u64, two: bool) -> bool { j < 2 || (j >= 13 && j < 16) || (if two { j == 16 } else { j < 13 }) }
+priv fn gl_has(j: u64, two: bool) -> bool {
+    if j < 2 { return true }
+    if j >= 17 && j <= 30 { return true }
+    if j >= 31 && j <= 43 { return two }
+    if j >= 44 && j <= 48 { return !two }
+    (j >= 13 && j < 16) || (if two { j == 16 } else { j < 13 })
+}
 priv fn gl_extension(mut rt: js.Runtime, r: Ref, ctx: js.Value, name: str) -> js.Value {
     for j in 0..GL_EXTS.len() {
         if !std.text.eq_ignore_ascii_case(GL_EXTS[j],name) { continue }
@@ -40,6 +58,38 @@ priv fn gl_extension(mut rt: js.Runtime, r: Ref, ctx: js.Value, name: str) -> js
             }
             if j == 4 { gl_set(mut rt,v,"VERTEX_ARRAY_BINDING_OES",js.Value.int(34229)) }
             else { gl_set(mut rt,v,"VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE",js.Value.int(35070)) }
+        }
+        // Stealth fork: constants of the added extensions that pages read.
+        else if j == 20 { // EXT_texture_compression_bptc
+            gl_set(mut rt,v,"COMPRESSED_RGBA_BPTC_UNORM_EXT",js.Value.int(36492))
+            gl_set(mut rt,v,"COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT",js.Value.int(36493))
+            gl_set(mut rt,v,"COMPRESSED_RGB_BPTC_SIGNED_FLOAT_EXT",js.Value.int(36494))
+            gl_set(mut rt,v,"COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT_EXT",js.Value.int(36495))
+        }
+        else if j == 21 { // EXT_texture_compression_rgtc
+            gl_set(mut rt,v,"COMPRESSED_RED_RGTC1_EXT",js.Value.int(36285))
+            gl_set(mut rt,v,"COMPRESSED_SIGNED_RED_RGTC1_EXT",js.Value.int(36286))
+            gl_set(mut rt,v,"COMPRESSED_RED_GREEN_RGTC2_EXT",js.Value.int(36287))
+            gl_set(mut rt,v,"COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT",js.Value.int(36288))
+        }
+        else if j == 22 { // EXT_texture_filter_anisotropic
+            gl_set(mut rt,v,"TEXTURE_MAX_ANISOTROPY_EXT",js.Value.int(34046))
+            gl_set(mut rt,v,"MAX_TEXTURE_MAX_ANISOTROPY_EXT",js.Value.int(34047))
+        }
+        else if j == 24 { // KHR_parallel_shader_compile
+            gl_set(mut rt,v,"COMPLETION_STATUS_KHR",js.Value.int(37297))
+        }
+        else if j == 26 { // WEBGL_compressed_texture_s3tc
+            gl_set(mut rt,v,"COMPRESSED_RGB_S3TC_DXT1_EXT",js.Value.int(33776))
+            gl_set(mut rt,v,"COMPRESSED_RGBA_S3TC_DXT1_EXT",js.Value.int(33777))
+            gl_set(mut rt,v,"COMPRESSED_RGBA_S3TC_DXT3_EXT",js.Value.int(33778))
+            gl_set(mut rt,v,"COMPRESSED_RGBA_S3TC_DXT5_EXT",js.Value.int(33779))
+        }
+        else if j == 27 { // WEBGL_compressed_texture_s3tc_srgb
+            gl_set(mut rt,v,"COMPRESSED_SRGB_S3TC_DXT1_EXT",js.Value.int(35916))
+            gl_set(mut rt,v,"COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT",js.Value.int(35917))
+            gl_set(mut rt,v,"COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT",js.Value.int(35918))
+            gl_set(mut rt,v,"COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT",js.Value.int(35919))
         }
         gl_remember(mut rt,r,key,v)
         return v

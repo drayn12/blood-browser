@@ -68,12 +68,18 @@ jobs:
         run: |
           set -euo pipefail
           browser="$HOME/.local/bin/blood-browser"
-          identity="$("$browser" eval https://guide.test/ --html '<p>x</p>' --script 'JSON.stringify({ua:navigator.userAgent,platform:navigator.platform,vendor:navigator.vendor,webdriver:navigator.webdriver,brands:navigator.userAgentData.brands,gl:(()=>{const c=document.createElement("canvas").getContext("webgl");const e=c.getExtension("WEBGL_debug_renderer_info");return [c.getParameter(e.UNMASKED_VENDOR_WEBGL),c.getParameter(e.UNMASKED_RENDERER_WEBGL)]})()})')"
+          identity="$("$browser" eval https://guide.test/ --html '<p>x</p>' --script 'JSON.stringify({ua:navigator.userAgent,platform:navigator.platform,vendor:navigator.vendor,webdriver:navigator.webdriver,brands:navigator.userAgentData.brands,oscpu:"oscpu" in navigator,pdf:navigator.pdfViewerEnabled,plugins:navigator.plugins.length,chrome:(()=>{if(typeof chrome!=="object"||chrome===null)return "missing";return [typeof chrome.loadTimes,typeof chrome.csi,typeof chrome.app.getIsInstalled,"runtime" in chrome]})(),gl:(()=>{const c=document.createElement("canvas").getContext("webgl");const e=c.getExtension("WEBGL_debug_renderer_info");return [c.getParameter(e.UNMASKED_VENDOR_WEBGL),c.getParameter(e.UNMASKED_RENDERER_WEBGL)]})()})')"
           echo "identity: $identity"
           case "$identity" in *blood-browser*|*Blood*) echo "FAIL: identity still names Blood"; exit 1;; esac
           case "$identity" in *webdriver*false*) ;; *) echo "FAIL: navigator.webdriver is not false"; exit 1;; esac
           case "$identity" in *'Google Chrome'*) ;; *) echo "FAIL: Google Chrome brand missing"; exit 1;; esac
           case "$identity" in *'ANGLE (Intel'*) ;; *) echo "FAIL: WebGL renderer not patched"; exit 1;; esac
+          # Stealth fork: Chrome 15x identities — no oscpu, PDF viewer on,
+          # five plugins, and window.chrome without chrome.runtime.
+          case "$identity" in *'"oscpu":false'*) ;; *) echo "FAIL: navigator.oscpu still there"; exit 1;; esac
+          case "$identity" in *'"pdf":true'*) ;; *) echo "FAIL: pdfViewerEnabled is not true"; exit 1;; esac
+          case "$identity" in *'"plugins":5'*) ;; *) echo "FAIL: navigator.plugins is not 5"; exit 1;; esac
+          case "$identity" in *'["function","function","function",false]'*) ;; *) echo "FAIL: window.chrome shape wrong"; exit 1;; esac
           # Headers on the wire: a local echo server records what was sent.
           python3 - <<'PY' &
           from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -94,10 +100,28 @@ jobs:
           "$browser" html http://127.0.0.1:8791/ >/dev/null
           echo "--- request headers ---"
           cat /tmp/headers.txt
-          grep -qi '^sec-ch-ua: "Chromium";v="151", "Google Chrome";v="151"' /tmp/headers.txt
+          grep -qi '^sec-ch-ua: "Chromium";v="151", "Not.A/Brand";v="24", "Google Chrome";v="151"' /tmp/headers.txt
           grep -qi '^user-agent: Mozilla/5.0 (X11; Linux x86_64).*Chrome/151' /tmp/headers.txt
           ! grep -qi 'blood' /tmp/headers.txt
           echo "stealth identity checks passed"
+
+      - name: Cloudflare live check
+        shell: bash
+        run: |
+          set -uo pipefail
+          browser="$HOME/.local/bin/blood-browser"
+          title="$("$browser" eval https://nowsecure.nl/ --script 'document.title' 2>&1)" || true
+          echo "nowsecure.nl title: $title"
+          case "$title" in *'nowsecure'*) echo "Cloudflare passed" ;; *) echo "FAIL: nowsecure.nl challenged us"; exit 1;; esac
+          p="$("$browser" eval https://www.printables.com/ --script 'document.title' 2>&1)" || true
+          echo "printables.com title: $p (informational: bot-scored site)"
+
+      - name: API comparison (informational)
+        shell: bash
+        run: |
+          set -uo pipefail
+          browser="$HOME/.local/bin/blood-browser"
+          node "$GITHUB_WORKSPACE/tests/apis/compare.mjs" "$browser" || true
 
       - name: Build and test Docker image
         shell: bash

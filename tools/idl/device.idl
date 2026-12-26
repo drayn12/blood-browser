@@ -12,9 +12,9 @@ WorkerNavigator includes NavigatorLocks;
 
 [SecureContext, Exposed=(Window,Worker)]
 interface LockManager {
+  Promise<object> query();
   Promise<any> request(DOMString name, LockGrantedCallback callback);
   Promise<any> request(DOMString name, LockOptions options, LockGrantedCallback callback);
-  Promise<object> query();
 };
 callback LockGrantedCallback = Promise<any> (Lock? lock);
 enum LockMode { "shared", "exclusive" };
@@ -59,10 +59,10 @@ partial interface Navigator {
 };
 [SecureContext, Exposed=Window]
 interface CredentialsContainer {
-  Promise<any> get(optional object options);
-  Promise<any> store(any credential);
   Promise<any> create(optional object options);
+  Promise<any> get(optional object options);
   Promise<undefined> preventSilentAccess();
+  Promise<any> store(any credential);
 };
 
 // ---- screen-wake-lock ----
@@ -93,9 +93,9 @@ interface MediaSession {
   attribute MediaMetadata? metadata;
   attribute MediaSessionPlaybackState playbackState;
   undefined setActionHandler(MediaSessionAction action, Function? handler);
-  undefined setPositionState(optional MediaPositionState state = {});
-  Promise<undefined> setMicrophoneActive(boolean active);
   Promise<undefined> setCameraActive(boolean active);
+  Promise<undefined> setMicrophoneActive(boolean active);
+  undefined setPositionState(optional MediaPositionState state = {});
 };
 [Exposed=Window]
 interface MediaMetadata {
