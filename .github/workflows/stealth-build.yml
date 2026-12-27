@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04-8core
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -50,7 +50,7 @@ jobs:
           export BLOOD_SYSROOT
           BLOOD_CC="$GITHUB_WORKSPACE/packaging/glibc/clang"
           export BLOOD_CC
-          time ./install.sh build
+          time timeout --kill-after=60s 1800 ./install.sh build
           test -x "$HOME/.local/bin/blood-browser"
           "$HOME/.local/bin/blood-browser" version
           ls -l "$HOME/.local/bin/blood-browser"
